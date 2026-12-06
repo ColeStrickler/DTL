@@ -326,7 +326,14 @@ std::vector<std::string> DTL::DTLKernelNode::GetArgumentStrings() const
 
 uint64_t DTL::DTLKernelNode::GetBackingPhysSize()
 {
+	if (DTComposed())
+		return 0;
 	return static_cast<uint64_t>(m_BackingPhysSize->GetVal64());
+}
+
+std::string DTL::DTLKernelNode::GetBackingKernelID() const
+{
+	return m_BackingKernel  == nullptr ? "" : m_BackingKernel->getName();
 }
 
 void DTL::ProgramNode::AddKernelMetadataDependency(const std::string &kernelIDName, const std::string &metadataIDName)

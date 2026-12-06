@@ -1,5 +1,5 @@
 outfile = "./test.out"
-lines = 1000
+lines = 704
 line = 0
 
 
@@ -30,15 +30,19 @@ def isEdge(a, abound):
 
 
 
-height = 128
-width = 128
+height = 400
+width = 500
 
 
 def pad(dim, dk, dmax):
     return (dim + dk - 1) < 0 or (dim + dk - 1) >= dmax
 
 offset = [18,37,50,2,54,31,24,48]
+x = 0
 with open(outfile, "w") as f:
-    for j  in range (0,8):
-        for i in range (0, 500000):
-            write((i*64+offset[j])*8, f)
+    for c_im  in range (0,2):
+        for kh in range(0,3):
+            for kw in range(0,3):
+                for h in range(0, 398):
+                    for w in range (0,498):
+                            write( 4*(c_im*(height*width) + (h + kh)*(width) + (w + kw)), f)

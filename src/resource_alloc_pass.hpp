@@ -5,6 +5,7 @@
 #include <cmath>
 #include <sstream>
 #include <iomanip>
+#include <stdexcept>
 #include "util.hpp"
 
 
@@ -66,6 +67,20 @@ struct ByteWrite
 #define USE_CONDCODE_REG 0xf04
 #define USE_CONDITIONAL_IDX_REG 0xf05
 #define USING_METADATATASTREAM_REG (0xf05 + hwStat->nForLoopRegisters)
+
+
+#define COMPOSED_CONFIG_REG(config, maxconfigs) (0x400 + 8*(3*maxconfigs + config))
+#define COMPOSEDTARGET_CONFIG_REG(config, maxconfigs) (0x400 + 8*(4*maxconfigs + config))
+
+// AGU-relative offsets, matching agu_top.scala's descriptor-major byte layout.
+// Metadata uses eight address bytes and one loop-selector byte per stream.
+#define SPARSE_INCREMENT_TABLE_OFFSET \
+    (::alignTo8(hwStat->GetMetaDataStreamRegOffset(4) + \
+                static_cast<uint64_t>(hwStat->nMetadataStreams) * 9))
+#define SPARSE_INCREMENT_REG(position, loopReg) \
+    (SPARSE_INCREMENT_TABLE_OFFSET + \
+     static_cast<uint64_t>(position) * static_cast<uint64_t>(hwStat->nForLoopRegisters) + \
+     static_cast<uint64_t>(loopReg))
 
 inline int log2ceil(int n) {
     if (n <= 0) {
@@ -970,6 +985,60 @@ public:
         return resourceAlloc;
 		//return resourceAnalysis->GetResources();
 	}
+
+
+
+    std::vector<ByteWrite> CreateSparseIncrementTable()
+    {
+        constexpr unsigned positions = 16;
+        if (hwStat->nForLoopRegisters <= 0)
+            throw std::runtime_error("Sparse composition requires hardware loop registers");
+        const unsigned nRegs = hwStat->nForLoopRegisters;
+        const int outputsPerIteration =
+            CondInfo.conditionalCode != CondCode::DISABLE
+                ? CondInfo.outStatementsPerCond
+                : rsrcAnalysis->GetResources()->nOutStatements;
+
+        if (outputsPerIteration != 1 && outputsPerIteration != 2)
+            throw std::runtime_error("Sparse composition requires 1 or 2 outputs");
+        if (SPARSE_INCREMENT_REG(positions - 1, nRegs - 1) >= 0xf00)
+            throw std::runtime_error("Sparse table overlaps AGU control registers");
+
+        for (const auto& reg : loopRegisters)
+        {
+            if (reg.increment_condition <= 0)
+                throw std::runtime_error("Sparse composition requires positive bounds");
+            // Nonzero-start semantics have not been validated against the RTL.
+            if (reg.init_value != 0)
+                throw std::runtime_error("Sparse composition requires zero loop starts");
+            if (reg.reg_num < 0 || static_cast<unsigned>(reg.reg_num) >= nRegs)
+                throw std::runtime_error("Invalid sparse-table loop register");
+        }
+
+        std::vector<ByteWrite> writes;
+        writes.reserve(positions * nRegs);
+        std::vector<uint8_t> increments(nRegs, 0);
+        for (unsigned position = 0; position < positions; ++position)
+        {
+            // Two-output RTL handles the statement bit and carry separately.
+            uint64_t remaining = position / outputsPerIteration;
+            // The vector is outermost-first; hardware register zero is innermost.
+            // Repeated division equals (position / stride) % bound in algo.c
+            // without computing a potentially overflowing stride product.
+            for (auto it = loopRegisters.rbegin(); it != loopRegisters.rend(); ++it)
+            {
+                const uint64_t bound = it->increment_condition;
+                increments[it->reg_num] = static_cast<uint8_t>(remaining % bound);
+                remaining /= bound;
+            }
+
+            for (unsigned reg = 0; reg < nRegs; ++reg)
+                writes.emplace_back(SPARSE_INCREMENT_REG(position, reg),
+                                    increments[reg], BYTEW_SIZE::UINT8);
+        }
+
+        return writes;
+    }
 
 
     void CalculateForLoopMagicValues()

@@ -7,7 +7,7 @@
     Later we will add an explicit `Compose()` call, to target transformed objects as well
 */
 
-DTL::TransformGraph::TransformGraph(std::vector<DTL::DTLKernelNode*> kernels, IDNode* active) : m_Kernels(kernels), m_ActiveKernel(active)
+DTL::TransformGraph::TransformGraph(std::vector<DTL::DTLKernelNode*> kernels, IDNode* active) : m_Kernels(kernels), m_ActiveKernel(active), m_IsInnerDataTransformationComposition(false)
 {
     for (auto& kernel : kernels)
         m_KernelIDMap.insert({kernel->GetIDString(), kernel}); // need these to trace dependency chain
@@ -88,6 +88,16 @@ void DTL::TransformGraph::CreateTransformDependencyDAG()
 
             kernelNode->m_EdgeIn.push_back(incomingEdge);
         }
+
+        if (kernel->DTComposed())
+        {
+            std::string backingPhysID = kernel->GetBackingKernelID();
+            TransformGraphNode* incomingEdge =  m_NodeIDMap.at(backingPhysID);
+            incomingEdge->isInnerDTComposed = true;
+            kernelNode->m_EdgeIn.push_back(incomingEdge);
+            kernelNode->isOuterDTComposed = true;
+        }
+
     }
 }
 

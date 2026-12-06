@@ -186,10 +186,19 @@ namespace DTL
 	{
 	public:
 		DTLKernelNode(IDNode* id, std::vector<IDNode*> inputArgs, ProgramNode* prog, IntLitNode* backingPhysSize) 
-			: m_ID(id), m_Arguments(inputArgs), m_Program(prog), m_BackingPhysSize(backingPhysSize)
+			: m_ID(id), m_Arguments(inputArgs), m_Program(prog), m_BackingPhysSize(backingPhysSize), m_BackingKernel(nullptr)
 		{
+			isDTComposed  = false;
 			myTag = NODETAG::DTLKERNELNODE;
 		}
+
+		DTLKernelNode(IDNode* id, std::vector<IDNode*> inputArgs, ProgramNode* prog, IDNode* backingPhysKernel) 
+			: m_ID(id), m_Arguments(inputArgs), m_Program(prog), m_BackingPhysSize(0), m_BackingKernel(backingPhysKernel)
+		{
+			isDTComposed = true;
+			myTag = NODETAG::DTLKERNELNODE;
+		}
+
 		~DTLKernelNode()
 		{
 
@@ -199,16 +208,21 @@ namespace DTL
 		std::vector<DTL::IDNode*> GetArguments() const;
 		std::vector<std::string> GetArgumentStrings() const;
 		ProgramNode* GetProgram() {return m_Program;}
+		bool DTComposed() const {return isDTComposed;}
 		uint64_t GetBackingPhysSize();
+		std::string GetBackingKernelID() const;
+
 		std::vector<KernelMetadataDependency> GetDTURegionMetadataDependencies() {return m_Program->GetDTURegionMetadataDependencies();}
 		std::vector<std::tuple<std::string, uint64_t, uint8_t>> GetNonDTURegionMetadataDependencies() {return m_Program->GetNonDTURegionMetadataDependencies(); }
 
 	private:
+		bool isDTComposed;
 		NODETAG myTag;
 		IDNode* m_ID;
 		std::vector<IDNode*> m_Arguments;
 		ProgramNode* m_Program;
 		IntLitNode* m_BackingPhysSize;
+		IDNode* m_BackingKernel; // if this is not nullptr, then the backing positional object is a DTL kernel
 
 	};
 

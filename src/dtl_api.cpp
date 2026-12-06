@@ -157,6 +157,9 @@ bool DTL::API::CheckHasAvailableResources(CompiledDTLProgram &dtlProg)
 
 DTL::DTUResourceHandle *DTL::API::MapAndCloneToDTUHardware(CompiledDTLProgram &dtlProg, EphemeralRegion *ephemeralRegion)
 {
+    if (ephemeralRegion->IsOuterComposed())
+        assert(false); // not yet implemented
+
        std::unordered_map<std::string, DTUResourceHandle*> HandleMap;
     /*
         dtlProg.m_Views is already in topological order
@@ -249,7 +252,27 @@ DTL::DTUResourceHandle *DTL::API::MapToDTUHardware(CompiledDTLProgram &dtlProg)
     */
    for (auto& view: dtlProg.m_Views)
    {
-        DTL::EphemeralRegion* region = AllocEphemeralRegion(view->m_BaseObjectSize, view->m_ViewSize);
+        DTL::EphemeralRegion* region = nullptr;
+        if (view->isOuterDTComposed)
+        {
+            #define VA_IDX 0 
+            #define SHADOWPA_IDX 1
+            #define POSITIONALPA_IDX 2
+            CompiledKernelDependency* downstream_dependency = view->GetDataTransformationCompositionDependency();
+            assert(downstream_dependency != nullptr);
+            std::string downstream_view_name = downstream_dependency->m_DownstreamView->m_ViewName;
+            assert(HandleMap.find(downstream_view_name) != HandleMap.end());
+            DTUResourceHandle* downstream_handle = HandleMap.at(downstream_view_name);
+            auto downstream_addr_triple = downstream_handle->GetAddrTriple();
+
+            uint64_t downstream_shadowPA = std::get<SHADOWPA_IDX>(downstream_addr_triple);
+            region = AllocOuterComposedEphemeralRegion(view->m_ViewSize, downstream_shadowPA); // we need to somehow pass in the region it depends on
+            #undef VA_IDX 0 
+            #undef SHADOWPA_IDX 1
+            #undef POSITIONALPA_IDX 2
+        }
+        else
+            region = AllocEphemeralRegion(view->m_BaseObjectSize, view->m_ViewSize);
         if (region == nullptr)
         {
             exit(-1);
@@ -268,6 +291,7 @@ DTL::DTUResourceHandle *DTL::API::MapToDTUHardware(CompiledDTLProgram &dtlProg)
         std::unordered_map<std::string, DTUResourceHandle*> SubHandles; // get kernel by name
         std::vector<KernelDependency> DependencyOf; // Track all kernels that are dependent on this one
         std::unordered_map<std::string, uint64_t> byteWriteArgs;
+        handle->m_MainRegion = std::move(MainRegion);
         for (auto& dep: view->m_Dependencies)
         {
             CompiledView* dependency = dep.m_DownstreamView;
@@ -294,6 +318,10 @@ DTL::DTUResourceHandle *DTL::API::MapToDTUHardware(CompiledDTLProgram &dtlProg)
                 MetaDataRegions.insert({dep.m_MetadataID, metadataAccessRegion});
                 byteWriteArgs.insert({dependency_name, reinterpret_cast<uint64_t>(metadataAccessRegion->m_PhysAddress)});
             }
+            else if (dep.m_DependencyType == DTL_KERNEL_DEPENDENCY::BASE_OBJECT)
+            {
+                MainRegion->SetCompositionTarget(handleDep->GetConfigNumber());
+            }
         }
 
         for (auto& metadatadep: view->m_NonDTURegionMetadata)
@@ -307,7 +335,7 @@ DTL::DTUResourceHandle *DTL::API::MapToDTUHardware(CompiledDTLProgram &dtlProg)
         handle->m_MetaDataRegions = std::move(MetaDataRegions);
         handle->m_SubHandles = std::move(SubHandles);
         handle->m_DependencyOf = std::move(DependencyOf);
-        handle->m_MainRegion = std::move(MainRegion);
+
 
         ProgramHardwareByteWrites(MainRegion, view, byteWriteArgs);
         HandleMap.insert({handle->m_HandleName, handle});
@@ -473,7 +501,7 @@ bool DTL::API::Compile(const std::string &dtlProgram)
     }
 	root->PreprocessArgs();
     
-	auto ra = DTL::ResourceAnalysis::build(root, hwStat, ta);
+	auto ra = DTL::ResourceAnalysis::build(root, hwStat, ta, {.isDTCompositionBacking=false});
     if (ra == nullptr)
     {
         ERR("ResourceAnalysis Failed");
@@ -539,7 +567,12 @@ DTL::CompiledDTLProgram DTL::API::CompileProgram(const std::string &dtlProgram, 
 		}
         prog->PreprocessArgs();
 
-        auto ra = DTL::ResourceAnalysis::build(prog, hwStat, ta);
+        
+
+        /*
+            If this is an inner composition node, we need to build the sparse increment table
+        */
+        auto ra = DTL::ResourceAnalysis::build(prog, hwStat, ta, {.isDTCompositionBacking=node->isInnerDTComposed});
 		if (ra == nullptr)
 		{
             returnedCompiledProgram.m_Error = DTL_API_ERROR::COMPILE_ERROR_RESOURCE_ANALYSIS;
@@ -556,7 +589,7 @@ DTL::CompiledDTLProgram DTL::API::CompileProgram(const std::string &dtlProgram, 
         std::vector<ByteWrite> byteWrites = ralloc->GetByteWrites();
 
 
-        CompiledView* view = new CompiledView(kernel_id, kernel->GetBackingPhysSize(), ralloc->GetViewSize(), byteWrites);
+        CompiledView* view = new CompiledView(kernel_id, kernel->GetBackingPhysSize(), ralloc->GetViewSize(), byteWrites, node->isInnerDTComposed, node->isOuterDTComposed);
         /*
             Set the dependencies up
         */
@@ -577,6 +610,20 @@ DTL::CompiledDTLProgram DTL::API::CompileProgram(const std::string &dtlProgram, 
             uint8_t metadataSlotNum = std::get<2>(arg);
             view->m_NonDTURegionMetadata.push_back({depName, regionSize, metadataSlotNum});
         }
+
+        if (node->isOuterDTComposed)
+        {
+            std::string composed_backing_region = kernel->GetBackingKernelID();
+            assert(composed_backing_region.size() > 0);
+            assert(ViewMap.find(composed_backing_region) != ViewMap.end()); // Should be guaranteed by compiling in reverse topological order
+            CompiledView* dependencyViewPtr  = ViewMap.at(composed_backing_region);
+
+            /*
+                We currently set the dependency slot number to zero? Is this okay? -- CHECK LATER
+            */
+            view->m_Dependencies.push_back({dependencyViewPtr, DTL_KERNEL_DEPENDENCY::BASE_OBJECT, 0, composed_backing_region});
+        }
+
 
 
         ViewMap.insert({kernel_id, view});
@@ -676,7 +723,46 @@ DTL::EphemeralRegion *DTL::API::AllocEphemeralRegion(uint64_t positional_size_ne
 
 }
 
-DTL::EphemeralRegion *DTL::API::CloneEphemeralRegion(EphemeralRegion *ephemeralRegion) {
+
+
+/*
+    This function is used when we are allocating an ephemeral region for a data transformation composition
+    when the base/positional object that we want to make use of is another logical object
+
+
+    We need to have distinct update functions in these cases. 
+
+
+    The Sync() will not work, because we need to track the shadow physical address of that logical object, we cannot
+    just take in a random one from the driver
+
+    We somehow have to get this information and pass it into here
+
+*/
+DTL::EphemeralRegion *DTL::API::AllocOuterComposedEphemeralRegion(uint64_t logical_size_needed, uint64_t downstream_shadowPA)
+{
+    // We need to ask chatgippity if this is correct, and that the things leading up to this are correct
+
+
+
+    int config = AllocateConfig();
+    if (config == -1)
+    {
+        SetError(CONFIG_ALLOC_FAILURE);
+        return nullptr;
+    }
+
+    auto ephemeral = new EphemeralRegion(0, next_power_of_two(logical_size_needed), config, m_RealBackingStart, hwStat, AGUControlRegionBaseAddress+AGU_CONFIG_OFFSET(config), 0, true);
+    ephemeral->UpdateBackingObjectAddr(downstream_shadowPA);
+    return ephemeral;
+}
+
+
+
+
+
+DTL::EphemeralRegion *DTL::API::CloneEphemeralRegion(EphemeralRegion *ephemeralRegion)
+{
     m_BuddyAllocator->FindAndIncNode(ephemeralRegion->GetRegionOffset()); // find node, inc in use
     int config = AllocateConfig(); // we must use a new configuration when cloning to avoid overwriting old one
     if (config == -1)
@@ -690,7 +776,8 @@ DTL::EphemeralRegion *DTL::API::CloneEphemeralRegion(EphemeralRegion *ephemeralR
 
 void DTL::API::FreeEphemeralRegion(EphemeralRegion *ephemeralRegion)
 {
-    m_BuddyAllocator->FreeNode(ephemeralRegion->GetRegionOffset());
+    if (!ephemeralRegion->IsOuterComposed())
+        m_BuddyAllocator->FreeNode(ephemeralRegion->GetRegionOffset());
     FreeConfig(ephemeralRegion->GetConfig());
     delete ephemeralRegion;
 }
@@ -1074,9 +1161,11 @@ DTL::BuddyNode *DTL::BuddyAllocator::FindNode(uint64_t offset, BuddyNode* currNo
     return nullptr;
 }
 
-DTL::EphemeralRegion::EphemeralRegion(uint64_t positional_region_offset, uint64_t logical_region_size, int config_num, uint64_t physical_backing_start, AGUHardwareStat* hwStat, uint64_t agu_region_base, uint64_t positional_region_size)
+DTL::EphemeralRegion::EphemeralRegion(uint64_t positional_region_offset, uint64_t logical_region_size, int config_num,\
+     uint64_t physical_backing_start, AGUHardwareStat* hwStat, uint64_t agu_region_base, uint64_t positional_region_size, bool OuterComposed)
     : m_PositionalRegionOffset(positional_region_offset), m_ConfigNum(config_num), m_PhysBackingStart(physical_backing_start),
-      m_LogicalRegionSize(logical_region_size), hwStat(hwStat), m_AGUControlRegionBase(agu_region_base), m_PositionalRegionSize(positional_region_size)
+      m_LogicalRegionSize(logical_region_size), hwStat(hwStat), m_AGUControlRegionBase(agu_region_base), m_PositionalRegionSize(positional_region_size),\
+      m_IsOuterComposed(OuterComposed)
 {
     // Pad the allocated shadow region and its DTU trap range to full huge
     // pages. The resource handle still records the original view size.
@@ -1141,30 +1230,36 @@ DTL::EphemeralRegion::EphemeralRegion(uint64_t positional_region_offset, uint64_
     //}
 
 
+    if (!m_IsOuterComposed) {
+        m_Positionalfd = open("/dev/mem", O_RDWR);
+        m_PositionalRegionAccess =
+            mmap(nullptr,
+                m_PositionalRegionSize,
+                PROT_READ | PROT_WRITE,
+                MAP_SHARED,
+                m_Positionalfd,
+                m_PhysBackingStart + m_PositionalRegionOffset);
+        assert(m_PositionalRegionAccess != nullptr && m_PositionalRegionAccess != MAP_FAILED);
+    }
 
-   m_Positionalfd = open("/dev/mem", O_RDWR);
-    m_PositionalRegionAccess =
-        mmap(nullptr,
-            m_PositionalRegionSize,
-            PROT_READ | PROT_WRITE,
-            MAP_SHARED,
-            m_Positionalfd,
-            m_PhysBackingStart + m_PositionalRegionOffset);
-    assert(m_PositionalRegionAccess != nullptr && m_PositionalRegionAccess != MAP_FAILED);
 }
 
 DTL::EphemeralRegion::~EphemeralRegion()
 {
     munmap(m_LogicalRegionAccess, m_LogicalRegionSize);
-    munmap(m_PositionalRegionAccess, m_PositionalRegionSize);
+    if (!m_IsOuterComposed)
+        munmap(m_PositionalRegionAccess, m_PositionalRegionSize);
     munmap(m_DTUConfigRegion, DTU_CONFIG_SIZE);
     close(m_Regionfd);
     close(m_DTURuntimeDriverfd);
-    close(m_Positionalfd);
+    if (!m_IsOuterComposed)
+        close(m_Positionalfd);
 }
 
 DTL::EphemeralRegion *DTL::EphemeralRegion::Clone(int new_config)
 {
+    if (m_IsOuterComposed)
+        assert(false); // not yet implemented
     return new EphemeralRegion(GetRegionOffset(), m_LogicalRegionSize, new_config, m_PhysBackingStart, hwStat, m_AGUControlRegionBase-AGU_CONFIG_OFFSET(m_ConfigNum)+AGU_CONFIG_OFFSET(new_config), m_PositionalRegionSize);
 }
 
@@ -1204,6 +1299,17 @@ void DTL::EphemeralRegion::UpdateBackingObjectAddr(uint64_t addr)
     UPDATE_CONFIG_START((uint64_t)m_DTUConfigRegion, m_ConfigNum, hwStat->nMaxConfigs, addr);
 }
 
+void DTL::EphemeralRegion::SetCompositionTarget(int innerConfig)
+{
+    assert(innerConfig >= 0 && innerConfig < hwStat->nMaxConfigs);
+    const auto base = reinterpret_cast<uintptr_t>(m_DTUConfigRegion);
+
+    DeviceMemoryFence();
+    WRITE_UINT8(base + COMPOSEDTARGET_CONFIG_REG(m_ConfigNum, hwStat->nMaxConfigs), innerConfig);
+    WRITE_UINT8(base + COMPOSED_CONFIG_REG(m_ConfigNum, hwStat->nMaxConfigs), 1);
+    DeviceMemoryFence();
+}
+
 void DTL::EphemeralRegion::UpdateMetadataObjectAddr(uint8_t metadataObjectNumber, uint64_t addr)
 {
     uint32_t metadataRegOffset = hwStat->GetMetaDataStreamRegOffset(4) + BYTES_METADATASTREAM*metadataObjectNumber;
@@ -1217,6 +1323,8 @@ void *DTL::EphemeralRegion::GetHeadlessReadRegion() {
 
 void *DTL::EphemeralRegion::GetHeadlessWriteregion()
 {
+    if (m_IsOuterComposed)
+        return nullptr;
     return m_PositionalRegionAccess;
 }
 
@@ -1254,9 +1362,27 @@ float DTL::EphemeralRegion::GuardedRead_Float(uint64_t offset) {
 
 
 
-DTL::CompiledView::CompiledView(std::string view_name, uint64_t base_object_size, uint64_t view_size, std::vector<ByteWrite> &bytewrites) 
-    : m_BaseObjectSize(base_object_size), m_ViewSize(view_size), m_ByteWrites(bytewrites), m_ViewName(view_name)
+DTL::CompiledView::CompiledView(std::string view_name, uint64_t base_object_size, uint64_t view_size, std::vector<ByteWrite> &bytewrites,\
+     bool InnerDTComposed, bool OuterDTComposed) 
+    : m_BaseObjectSize(base_object_size), m_ViewSize(view_size), m_ByteWrites(bytewrites),\
+     m_ViewName(view_name), isInnerDTComposed(InnerDTComposed), isOuterDTComposed(OuterDTComposed)
 {
+}
+
+DTL::CompiledKernelDependency *DTL::CompiledView::GetDataTransformationCompositionDependency()
+{
+    DTL::CompiledKernelDependency* ret = nullptr;
+
+    for (auto& dep : m_Dependencies)
+    {
+        if (dep.m_DependencyType == DTL::DTL_KERNEL_DEPENDENCY::BASE_OBJECT)
+        {
+            ret =  &dep;
+            break;
+        }
+    }
+
+    return ret;
 }
 
 void DTL::CompiledView::DoByteWrites(std::unordered_map<std::string, uint64_t> &args, uint64_t baseAddr)
@@ -1302,12 +1428,12 @@ void DTL::DTUResourceHandle::Sync()
         SyncDependent(dep);
     }
 }
-
-void DTL::DTUResourceHandle::SyncFrom(std::string caller, uint8_t dependency_num, std::tuple<uint64_t, uint64_t, uint64_t>& addressTriple)
+#define VA_IDX 0 
+#define SHADOWPA_IDX 1
+#define POSITIONALPA_IDX 2
+void DTL::DTUResourceHandle::SyncFromMetadataDep(std::string caller, uint8_t dependency_num, std::tuple<uint64_t, uint64_t, uint64_t>& addressTriple)
 {
-    #define VA_IDX 0 
-    #define SHADOWPA_IDX 1
-    #define POSITIONALPA_IDX 2
+
     assert(m_MetaDataRegions.find(caller) != m_MetaDataRegions.end());
     uint64_t shadow_pa = std::get<SHADOWPA_IDX>(addressTriple);
 
@@ -1317,11 +1443,23 @@ void DTL::DTUResourceHandle::SyncFrom(std::string caller, uint8_t dependency_num
     assert(m_MainRegion->Sync() == 0);
     for (auto& dep: m_DependencyOf)
         SyncDependent(dep);
-    #undef VA_IDX 0 
-    #undef SHADOWPA_IDX 1
-    #undef POSITIONALPA_IDX 2
+
 }
 
+void DTL::DTUResourceHandle::SyncFromDataTransformationDep(std::string caller, uint8_t dependency_num, std::tuple<uint64_t, uint64_t, uint64_t> &addressTriple)
+{
+    assert(m_SubHandles.find(caller)  != m_SubHandles.end());
+    uint64_t shadow_pa = std::get<SHADOWPA_IDX>(addressTriple);
+    m_MainRegion->UpdateBackingObjectAddr(shadow_pa);
+    assert(m_MainRegion->Sync() == 0);
+    for (auto& dep: m_DependencyOf)
+        SyncDependent(dep);
+
+}
+
+#undef VA_IDX 0 
+#undef SHADOWPA_IDX 1
+#undef POSITIONALPA_IDX 2
 
 /*
     The dependency will call this on the kernel that holds this dependency
@@ -1344,13 +1482,12 @@ void DTL::DTUResourceHandle::SyncDependent(KernelDependency dep)
     {
         case DTL_KERNEL_DEPENDENCY::BASE_OBJECT: // we just update the base object addr in MMIO for the config
         {
-            assert(false); // NOT YET IMPLEMENTED
-            dep.m_UpstreamDependency->SyncFrom(dep.m_MetadataVarID, dep.m_DependencyNumber, addressTriple);
+            dep.m_UpstreamDependency->SyncFromDataTransformationDep(dep.m_MetadataVarID, dep.m_DependencyNumber, addressTriple);
             break;
         }
-        case DTL_KERNEL_DEPENDENCY::METADATA: // we just update the metadata object addr in MMIO for the config
+        case DTL_KERNEL_DEPENDENCY::METADATA: // we just update the metRFadata object addr in MMIO for the config
         {
-            dep.m_UpstreamDependency->SyncFrom(dep.m_MetadataVarID,  dep.m_DependencyNumber, addressTriple);
+            dep.m_UpstreamDependency->SyncFromMetadataDep(dep.m_MetadataVarID,  dep.m_DependencyNumber, addressTriple);
             break;
         }
         default:

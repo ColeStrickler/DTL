@@ -15,8 +15,9 @@ struct TransformGraphNode
 {
     DTLKernelNode* m_Kernel;
     std::vector<TransformGraphNode*> m_EdgeIn;
+    bool isInnerDTComposed = false;
+    bool isOuterDTComposed = false;
 };
-
 
 
 /*
@@ -46,7 +47,12 @@ public:
 
     ProgramNode* GetActiveProgram(); // Backwards compatibility with legacy DTLAPI;
     std::string PrintDotGraph();
+
+    void SetInnerDTComposition() {m_IsInnerDataTransformationComposition = true;}
+    bool IsInnerDTComposition() const  {return m_IsInnerDataTransformationComposition;}
 private:
+
+    bool m_IsInnerDataTransformationComposition;
     void ReverseTopSortHelper(std::vector<TransformGraphNode*>& rtop_order, TransformGraphNode* curr);
 
 

@@ -55,7 +55,8 @@ typedef struct RemapPARequest
 class EphemeralRegion
 {
 public:
-    EphemeralRegion(uint64_t positional_region_offset, uint64_t logical_region_size, int config_num, uint64_t physical_backing_start, AGUHardwareStat* hwStat, uint64_t agu_region_base, uint64_t positional_region_size);
+    EphemeralRegion(uint64_t positional_region_offset, uint64_t logical_region_size, int config_num,\
+         uint64_t physical_backing_start, AGUHardwareStat* hwStat, uint64_t agu_region_base, uint64_t positional_region_size,bool OuterComposed = false);
     ~EphemeralRegion();
     EphemeralRegion* Clone(int new_config);
     /*
@@ -84,6 +85,7 @@ public:
 
 
     void UpdateBackingObjectAddr(uint64_t addr);
+    void SetCompositionTarget(int innerConfig);
     void UpdateMetadataObjectAddr(uint8_t metadataObjectNumber, uint64_t addr);
 
 
@@ -102,7 +104,7 @@ public:
 
     inline int GetConfig() {return m_ConfigNum;}
 
-
+    bool IsOuterComposed() {return m_IsOuterComposed;}
     /*
         We return {virtual, shadow PA, positional PA}
     */
@@ -114,6 +116,7 @@ public:
     }
 
 private:
+    bool m_IsOuterComposed;
     uint64_t m_PositionalRegionOffset;
     uint64_t m_PhysBackingStart;
     uint64_t m_LogicalRegionSize;
@@ -170,9 +173,13 @@ struct CompiledNonDTUMetadata;
 */
 struct CompiledView
 {
-    CompiledView(std::string view_name, uint64_t base_object_size, uint64_t view_size, std::vector<ByteWrite>& bytewrites);
+    CompiledView(std::string view_name, uint64_t base_object_size, uint64_t view_size, std::vector<ByteWrite>& bytewrites,\
+         bool InnerDTComposed, bool OuterDTComposed);
     ~CompiledView() = default;
 
+    CompiledKernelDependency* GetDataTransformationCompositionDependency();
+    void AddByteWrite(ByteWrite bw) {m_ByteWrites.push_back(bw);};
+    
     void DoByteWrites(std::unordered_map<std::string, uint64_t>& args, uint64_t baseAddr);
     uint64_t m_BaseObjectSize;      // Physical Address space needed
     uint64_t m_ViewSize;            // Virtual Address space needed
@@ -180,6 +187,10 @@ struct CompiledView
     std::string m_ViewName;
     std::vector<CompiledKernelDependency> m_Dependencies;
     std::vector<CompiledNonDTUMetadata> m_NonDTURegionMetadata;
+
+
+    bool isInnerDTComposed = false;
+    bool isOuterDTComposed = false;
 };
 
 /*
@@ -272,11 +283,15 @@ public:
     inline uint64_t GetLogicalObjectSize() const {return m_ViewSize;}
     uint64_t GetShadowPAAddressStart() const;
     
+    int GetConfigNumber() {return m_MainRegion->GetConfig();}
+
+    inline std::tuple<uint64_t, uint64_t, uint64_t> GetAddrTriple() const {return m_MainRegion->GetAddrMappingTriple();}
 
     // If we sync the base object, we also have to sync the upstream objects as well
     // This may require either updating the metadata object or base object, depending
     // on what kind of dependency the object is
-    void SyncFrom(std::string caller, uint8_t dependency_num, std::tuple<uint64_t, uint64_t, uint64_t>& addressTriple);
+    void SyncFromMetadataDep(std::string caller, uint8_t dependency_num, std::tuple<uint64_t, uint64_t, uint64_t>& addressTriple);
+    void SyncFromDataTransformationDep(std::string caller, uint8_t dependency_num, std::tuple<uint64_t, uint64_t, uint64_t>& addressTriple);
     void Sync();
     void SyncDependent(KernelDependency dep);
     void AddDependencyOf(DTUResourceHandle* upstreamDependency, DTL_KERNEL_DEPENDENCY dependencyType, uint8_t dependencyNum, std::string metadataVarID);
@@ -385,6 +400,9 @@ public:
     
     EphemeralRegion* AllocEphemeralRegion(uint64_t size_needed);
     EphemeralRegion* AllocEphemeralRegion(uint64_t positional_size_needed, uint64_t logical_size_needed);
+
+
+    EphemeralRegion* AllocOuterComposedEphemeralRegion(uint64_t logical_size_needed, uint64_t downstream_shadowPA);
 
     EphemeralRegion* CloneEphemeralRegion(EphemeralRegion* ephemeralRegion);
     void FreeEphemeralRegion(EphemeralRegion* ephemeralRegion);

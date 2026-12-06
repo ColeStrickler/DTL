@@ -10,6 +10,13 @@
 
 namespace DTL {
 
+
+struct CompilationContext
+{
+	bool isDTCompositionBacking; // we have to write up more MMIOs if so
+};
+
+
 class AGUHardwareStat;
 
 struct DTLUnitAllocation
@@ -216,10 +223,11 @@ struct DTLResources
     
 class ResourceAnalysis{
 public:
-	static ResourceAnalysis * build(ProgramNode * astIn, AGUHardwareStat* hwstat, TypeAnalysis* ta) {
+	static ResourceAnalysis * build(ProgramNode * astIn, AGUHardwareStat* hwstat, TypeAnalysis* ta, CompilationContext ctx) {
 		ResourceAnalysis * resourceAnalysis = new ResourceAnalysis;
 		if (!resourceAnalysis) return nullptr;
 		
+		resourceAnalysis->compileContext = ctx;
 		resourceAnalysis->hwStat = hwstat;
 		resourceAnalysis->ta = ta;
 		astIn->resourceAnalysis(resourceAnalysis, 0);
@@ -233,7 +241,8 @@ public:
 	int constReg = 0;
 	int constRegArray = 0;
 
-
+	bool IsDTComposedInner() const {return compileContext.isDTCompositionBacking;}
+	//bool IsDTComposedOuter() const {return compileContext.isDTCompositionUpstream;}
 
 
 	void RegMapConst(std::string node_name, ResourceAnalysis* ra, int value)
@@ -334,6 +343,7 @@ private:
 	DTLResources* ResourcesNeeded;
 	AGUHardwareStat* hwStat;
 	TypeAnalysis* ta;
+	CompilationContext compileContext;
 	
 
 

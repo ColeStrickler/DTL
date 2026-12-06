@@ -1,5 +1,5 @@
 cat metasim_stderr.out |grep AGU.fire > addr.gen
-scp ./addr.gen c674s876@abomasnow:/home/c674s876/Documents/agu_dtl/
+scp ./addr.gen c674s876@abomasnow:/home/c674s876/Documents/firesim/chipyard-newest/software/firemarshal/boards/firechip/base-workloads/workloads/dtl_benchmarks/src/dtl/
 
 
 

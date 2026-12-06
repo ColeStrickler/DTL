@@ -411,6 +411,7 @@ namespace DTL {
       char dummy3[sizeof (DTL::ForStmtNode*)];
 
       // activenode
+      // backingphyskernel
       // id
       char dummy4[sizeof (DTL::IDNode*)];
 
@@ -641,30 +642,31 @@ namespace DTL {
         S_activenode = 41,                       // activenode
         S_kernellist = 42,                       // kernellist
         S_kernel = 43,                           // kernel
-        S_backingphyssize = 44,                  // backingphyssize
-        S_inputlistwrapper = 45,                 // inputlistwrapper
-        S_inputlist = 46,                        // inputlist
-        S_program = 47,                          // program
-        S_constdecls = 48,                       // constdecls
-        S_metadatastreamdecl = 49,               // metadatastreamdecl
-        S_constdecl = 50,                        // constdecl
-        S_intlist = 51,                          // intlist
-        S_forstatement = 52,                     // forstatement
-        S_outstatements = 53,                    // outstatements
-        S_innernest = 54,                        // innernest
-        S_ifstatement = 55,                      // ifstatement
-        S_switchstatement = 56,                  // switchstatement
-        S_casestatements = 57,                   // casestatements
-        S_casestatement = 58,                    // casestatement
-        S_outstatement = 59,                     // outstatement
-        S_type = 60,                             // type
-        S_expr = 61,                             // expr
-        S_unarystmt = 62,                        // unarystmt
-        S_term = 63,                             // term
-        S_factor = 64,                           // factor
-        S_intlit = 65,                           // intlit
-        S_loc = 66,                              // loc
-        S_id = 67                                // id
+        S_backingphyskernel = 44,                // backingphyskernel
+        S_backingphyssize = 45,                  // backingphyssize
+        S_inputlistwrapper = 46,                 // inputlistwrapper
+        S_inputlist = 47,                        // inputlist
+        S_program = 48,                          // program
+        S_constdecls = 49,                       // constdecls
+        S_metadatastreamdecl = 50,               // metadatastreamdecl
+        S_constdecl = 51,                        // constdecl
+        S_intlist = 52,                          // intlist
+        S_forstatement = 53,                     // forstatement
+        S_outstatements = 54,                    // outstatements
+        S_innernest = 55,                        // innernest
+        S_ifstatement = 56,                      // ifstatement
+        S_switchstatement = 57,                  // switchstatement
+        S_casestatements = 58,                   // casestatements
+        S_casestatement = 59,                    // casestatement
+        S_outstatement = 60,                     // outstatement
+        S_type = 61,                             // type
+        S_expr = 62,                             // expr
+        S_unarystmt = 63,                        // unarystmt
+        S_term = 64,                             // term
+        S_factor = 65,                           // factor
+        S_intlit = 66,                           // intlit
+        S_loc = 67,                              // loc
+        S_id = 68                                // id
       };
     };
 
@@ -714,6 +716,7 @@ namespace DTL {
         break;
 
       case symbol_kind::S_activenode: // activenode
+      case symbol_kind::S_backingphyskernel: // backingphyskernel
       case symbol_kind::S_id: // id
         value.move< DTL::IDNode* > (std::move (that.value));
         break;
@@ -1108,6 +1111,7 @@ switch (yykind)
         break;
 
       case symbol_kind::S_activenode: // activenode
+      case symbol_kind::S_backingphyskernel: // backingphyskernel
       case symbol_kind::S_id: // id
         value.template destroy< DTL::IDNode* > ();
         break;
@@ -2291,9 +2295,9 @@ switch (yykind)
     /// Constants.
     enum
     {
-      yylast_ = 259,     ///< Last index in yytable_.
-      yynnts_ = 29,  ///< Number of nonterminal symbols.
-      yyfinal_ = 7 ///< Termination state number.
+      yylast_ = 281,     ///< Last index in yytable_.
+      yynnts_ = 30,  ///< Number of nonterminal symbols.
+      yyfinal_ = 8 ///< Termination state number.
     };
 
 
@@ -2306,7 +2310,7 @@ switch (yykind)
 
 #line 5 "parser.yy"
 } // DTL
-#line 2310 "frontend.hh"
+#line 2314 "frontend.hh"
 
 
 

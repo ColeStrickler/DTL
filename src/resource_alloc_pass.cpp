@@ -80,6 +80,14 @@ std::vector<DTL::ByteWrite> DTL::ResourceAllocation::GetByteWrites()
     std::vector<ByteWrite> writes;
     const uint32_t byte_width = 4;
 
+
+
+    if (rsrcAnalysis->IsDTComposedInner())
+    {
+        auto sparseWrites = CreateSparseIncrementTable();
+        writes.insert(writes.end(), sparseWrites.begin(), sparseWrites.end());
+    }
+
     for (auto& reg : loopRegisters)
     {
         writes.emplace_back(hwStat->GetLoopRegsOffset() + reg.reg_num * byte_width,
@@ -154,6 +162,9 @@ std::vector<DTL::ByteWrite> DTL::ResourceAllocation::GetByteWrites()
         hwStat->VarOutMap.clear();
         hwStat->IdxOutMap.clear();
     }
+
+
+
     return writes;
 }
 

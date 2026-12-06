@@ -120,6 +120,7 @@
 %type <DTL::TypeNode*> type
 %type <DTL::IntLitNode*> intlit
 %type <DTL::IntLitNode*> backingphyssize
+%type <DTL::IDNode*> backingphyskernel
 %type <DTL::IDNode*> id
 %type <DTL::MetadataStreamDeclNode*> metadatastreamdecl
 %type <DTL::TransformGraph*> transformgraph
@@ -158,11 +159,22 @@ kernel: DTL backingphyssize id inputlistwrapper ASSIGN LCURLY program RCURLY
         {
             $$ = new DTLKernelNode($3, $4, $7, $2);
         }
+        | DTL backingphyskernel id inputlistwrapper ASSIGN LCURLY program RCURLY
+        {
+            $$ = new DTLKernelNode($3, $4, $7, $2);
+        }
+
+
+backingphyskernel: LESS id GREATER
+        {
+            $$ = $2;
+        }
 
 backingphyssize: LESS intlit GREATER
         {
             $$ = $2;
         }
+        
 
 inputlistwrapper: COLON inputlist
         {

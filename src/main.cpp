@@ -128,6 +128,12 @@ int main()
 		kernels as arguments
 	*/
 	uint64_t compiled_phys_backing = 0x100; 
+	// Start fresh once per run; retain every kernel's configuration below.
+	std::ofstream file("regwrites_bw.out", std::ios::trunc);
+	if (!file)
+		throw std::runtime_error("Failed to open regwrites_bw.out");
+
+	int x = 0;
 	for (auto& node: graph->BeginReverseTopologicalOrder())
 	{
 		auto& kernel = node->m_Kernel;
@@ -176,7 +182,8 @@ int main()
 		prog->PrintAST("out.ast");
 
 
-		auto ra = DTL::ResourceAnalysis::build(prog, hwStat, ta);
+		auto ra = DTL::ResourceAnalysis::build(prog, hwStat, ta,
+			DTL::CompilationContext{node->isInnerDTComposed});
 		if (ra == nullptr)
 		{
 			//ERR("ResourceAnalysis Failed");
@@ -194,8 +201,8 @@ int main()
 			return false;
 		}
 
-		ralloc->PrintControlWrites("regwrites.out", AGU_CONFIG_BASE+0x1000);
-		ralloc->PrintInitStateRegisters("regwrites.out", AGU_CONFIG_BASE+0x1000);
+		//ralloc->PrintControlWrites("regwrites.out", AGU_CONFIG_BASE+x*0x1000);
+		//ralloc->PrintInitStateRegisters("regwrites.out", AGU_CONFIG_BASE+x*0x1000);
 
 
 
@@ -206,19 +213,17 @@ int main()
 		/*
 			Test BW equivalence
 		*/
-		std::ofstream file("regwrites_bw.out");
-		if (!file) {
-			throw std::runtime_error("Failed to open file");
-		}
 		auto byte_writes = ralloc->GetByteWrites();
 		for (auto& bw: byte_writes)
 		{
-			file << bw.PrintString(AGU_CONFIG_BASE+0x1000);
+			file << bw.PrintString(AGU_CONFIG_BASE+x*0x1000);
 		}
 		
 		printf("Successfully parsed %s\n", kernel_id.c_str());
 		boundPhysAddresses.insert({kernel_id, compiled_phys_backing});
 		compiled_phys_backing++;
+
+		x++;
 	}
 	return 0;
 }
