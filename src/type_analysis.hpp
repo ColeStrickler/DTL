@@ -4,6 +4,8 @@
 #include "symbol_table.hpp"
 #include "types.hpp"
 #include "errors.hpp"
+#include <cstdint>
+#include <optional>
 #include <unordered_map>
 
 
@@ -37,6 +39,7 @@ struct ConditionalInfo
 	CondCode conditionalCode;
 	int outStatementsPerCond;
 	std::vector<IDNode*> condIndices;
+	std::optional<uint32_t> immediate;
 };
 
 
@@ -254,20 +257,23 @@ private:
 public:
 	ProgramNode * ast;
 
-	void SetConditionalInfo(CondCode code, int outPerCond, std::vector<IDNode*> cond_indices)
+	void SetConditionalInfo(CondCode code, int outPerCond, const std::vector<IDNode*>& cond_indices,
+                            std::optional<uint32_t> immediate = std::nullopt)
 	{
 		conditionalCode = code;
 		outStatementsPerCond = outPerCond; 
 		condIndices = cond_indices;
+		conditionImmediate = immediate;
 	}
 
 
 	ConditionalInfo GetConditionalInfo() const {
-		return {conditionalCode, outStatementsPerCond, condIndices};
+		return {conditionalCode, outStatementsPerCond, condIndices, conditionImmediate};
 	}
 	int outStatementsPerCond;
 	CondCode conditionalCode;
 	std::vector<IDNode*> condIndices;
+	std::optional<uint32_t> conditionImmediate;
 
 };
 

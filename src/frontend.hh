@@ -418,28 +418,33 @@ namespace DTL {
       // ID
       char dummy5[sizeof (DTL::IDToken *)];
 
+      // comparison
+      char dummy6[sizeof (DTL::IFSTMTTYPE)];
+
       // backingphyssize
       // intlit
-      char dummy6[sizeof (DTL::IntLitNode*)];
+      char dummy7[sizeof (DTL::IntLitNode*)];
 
       // INTLITERAL
-      char dummy7[sizeof (DTL::IntLitToken *)];
+      // UINTLITERAL
+      // comparisonLiteral
+      char dummy8[sizeof (DTL::IntLitToken *)];
 
       // loc
-      char dummy8[sizeof (DTL::LocNode*)];
+      char dummy9[sizeof (DTL::LocNode*)];
 
       // metadatastreamdecl
-      char dummy9[sizeof (DTL::MetadataStreamDeclNode*)];
+      char dummy10[sizeof (DTL::MetadataStreamDeclNode*)];
 
       // program
-      char dummy10[sizeof (DTL::ProgramNode*)];
+      char dummy11[sizeof (DTL::ProgramNode*)];
 
       // constdecl
       // ifstatement
       // switchstatement
       // outstatement
       // unarystmt
-      char dummy11[sizeof (DTL::StmtNode*)];
+      char dummy12[sizeof (DTL::StmtNode*)];
 
       // ASSIGN
       // NOPT
@@ -475,32 +480,32 @@ namespace DTL {
       // METADATASTREAM
       // DTL
       // ACTIVE
-      char dummy12[sizeof (DTL::Token *)];
+      char dummy13[sizeof (DTL::Token *)];
 
       // transformgraph
-      char dummy13[sizeof (DTL::TransformGraph*)];
+      char dummy14[sizeof (DTL::TransformGraph*)];
 
       // type
-      char dummy14[sizeof (DTL::TypeNode*)];
+      char dummy15[sizeof (DTL::TypeNode*)];
 
       // kernellist
-      char dummy15[sizeof (std::vector<DTL::DTLKernelNode*>)];
+      char dummy16[sizeof (std::vector<DTL::DTLKernelNode*>)];
 
       // inputlistwrapper
       // inputlist
-      char dummy16[sizeof (std::vector<DTL::IDNode*>)];
+      char dummy17[sizeof (std::vector<DTL::IDNode*>)];
 
       // constdecls
       // outstatements
       // innernest
       // casestatement
-      char dummy17[sizeof (std::vector<DTL::StmtNode*>)];
+      char dummy18[sizeof (std::vector<DTL::StmtNode*>)];
 
       // intlist
-      char dummy18[sizeof (std::vector<IntLitNode*>)];
+      char dummy19[sizeof (std::vector<IntLitNode*>)];
 
       // casestatements
-      char dummy19[sizeof (std::vector<std::vector<DTL::StmtNode*>>)];
+      char dummy20[sizeof (std::vector<std::vector<DTL::StmtNode*>>)];
     };
 
     /// The size of the largest semantic type.
@@ -579,7 +584,8 @@ namespace DTL {
     PAD = 290,                     // PAD
     METADATASTREAM = 291,          // METADATASTREAM
     DTL = 292,                     // DTL
-    ACTIVE = 293                   // ACTIVE
+    ACTIVE = 293,                  // ACTIVE
+    UINTLITERAL = 294              // UINTLITERAL
       };
       /// Backward compatibility alias (Bison 3.6).
       typedef token_kind_type yytokentype;
@@ -596,7 +602,7 @@ namespace DTL {
     {
       enum symbol_kind_type
       {
-        YYNTOKENS = 39, ///< Number of tokens.
+        YYNTOKENS = 40, ///< Number of tokens.
         S_YYEMPTY = -2,
         S_YYEOF = 0,                             // "end file"
         S_YYerror = 1,                           // error
@@ -637,36 +643,39 @@ namespace DTL {
         S_METADATASTREAM = 36,                   // METADATASTREAM
         S_DTL = 37,                              // DTL
         S_ACTIVE = 38,                           // ACTIVE
-        S_YYACCEPT = 39,                         // $accept
-        S_transformgraph = 40,                   // transformgraph
-        S_activenode = 41,                       // activenode
-        S_kernellist = 42,                       // kernellist
-        S_kernel = 43,                           // kernel
-        S_backingphyskernel = 44,                // backingphyskernel
-        S_backingphyssize = 45,                  // backingphyssize
-        S_inputlistwrapper = 46,                 // inputlistwrapper
-        S_inputlist = 47,                        // inputlist
-        S_program = 48,                          // program
-        S_constdecls = 49,                       // constdecls
-        S_metadatastreamdecl = 50,               // metadatastreamdecl
-        S_constdecl = 51,                        // constdecl
-        S_intlist = 52,                          // intlist
-        S_forstatement = 53,                     // forstatement
-        S_outstatements = 54,                    // outstatements
-        S_innernest = 55,                        // innernest
-        S_ifstatement = 56,                      // ifstatement
-        S_switchstatement = 57,                  // switchstatement
-        S_casestatements = 58,                   // casestatements
-        S_casestatement = 59,                    // casestatement
-        S_outstatement = 60,                     // outstatement
-        S_type = 61,                             // type
-        S_expr = 62,                             // expr
-        S_unarystmt = 63,                        // unarystmt
-        S_term = 64,                             // term
-        S_factor = 65,                           // factor
-        S_intlit = 66,                           // intlit
-        S_loc = 67,                              // loc
-        S_id = 68                                // id
+        S_UINTLITERAL = 39,                      // UINTLITERAL
+        S_YYACCEPT = 40,                         // $accept
+        S_transformgraph = 41,                   // transformgraph
+        S_activenode = 42,                       // activenode
+        S_kernellist = 43,                       // kernellist
+        S_kernel = 44,                           // kernel
+        S_backingphyskernel = 45,                // backingphyskernel
+        S_backingphyssize = 46,                  // backingphyssize
+        S_inputlistwrapper = 47,                 // inputlistwrapper
+        S_inputlist = 48,                        // inputlist
+        S_program = 49,                          // program
+        S_constdecls = 50,                       // constdecls
+        S_metadatastreamdecl = 51,               // metadatastreamdecl
+        S_constdecl = 52,                        // constdecl
+        S_intlist = 53,                          // intlist
+        S_forstatement = 54,                     // forstatement
+        S_outstatements = 55,                    // outstatements
+        S_innernest = 56,                        // innernest
+        S_comparison = 57,                       // comparison
+        S_comparisonLiteral = 58,                // comparisonLiteral
+        S_ifstatement = 59,                      // ifstatement
+        S_switchstatement = 60,                  // switchstatement
+        S_casestatements = 61,                   // casestatements
+        S_casestatement = 62,                    // casestatement
+        S_outstatement = 63,                     // outstatement
+        S_type = 64,                             // type
+        S_expr = 65,                             // expr
+        S_unarystmt = 66,                        // unarystmt
+        S_term = 67,                             // term
+        S_factor = 68,                           // factor
+        S_intlit = 69,                           // intlit
+        S_loc = 70,                              // loc
+        S_id = 71                                // id
       };
     };
 
@@ -725,12 +734,18 @@ namespace DTL {
         value.move< DTL::IDToken * > (std::move (that.value));
         break;
 
+      case symbol_kind::S_comparison: // comparison
+        value.move< DTL::IFSTMTTYPE > (std::move (that.value));
+        break;
+
       case symbol_kind::S_backingphyssize: // backingphyssize
       case symbol_kind::S_intlit: // intlit
         value.move< DTL::IntLitNode* > (std::move (that.value));
         break;
 
       case symbol_kind::S_INTLITERAL: // INTLITERAL
+      case symbol_kind::S_UINTLITERAL: // UINTLITERAL
+      case symbol_kind::S_comparisonLiteral: // comparisonLiteral
         value.move< DTL::IntLitToken * > (std::move (that.value));
         break;
 
@@ -899,6 +914,18 @@ namespace DTL {
       {}
 #else
       basic_symbol (typename Base::kind_type t, const DTL::IDToken *& v)
+        : Base (t)
+        , value (v)
+      {}
+#endif
+
+#if 201103L <= YY_CPLUSPLUS
+      basic_symbol (typename Base::kind_type t, DTL::IFSTMTTYPE&& v)
+        : Base (t)
+        , value (std::move (v))
+      {}
+#else
+      basic_symbol (typename Base::kind_type t, const DTL::IFSTMTTYPE& v)
         : Base (t)
         , value (v)
       {}
@@ -1120,12 +1147,18 @@ switch (yykind)
         value.template destroy< DTL::IDToken * > ();
         break;
 
+      case symbol_kind::S_comparison: // comparison
+        value.template destroy< DTL::IFSTMTTYPE > ();
+        break;
+
       case symbol_kind::S_backingphyssize: // backingphyssize
       case symbol_kind::S_intlit: // intlit
         value.template destroy< DTL::IntLitNode* > ();
         break;
 
       case symbol_kind::S_INTLITERAL: // INTLITERAL
+      case symbol_kind::S_UINTLITERAL: // UINTLITERAL
+      case symbol_kind::S_comparisonLiteral: // comparisonLiteral
         value.template destroy< DTL::IntLitToken * > ();
         break;
 
@@ -1967,6 +2000,21 @@ switch (yykind)
         return symbol_type (token::ACTIVE, v);
       }
 #endif
+#if 201103L <= YY_CPLUSPLUS
+      static
+      symbol_type
+      make_UINTLITERAL (DTL::IntLitToken * v)
+      {
+        return symbol_type (token::UINTLITERAL, std::move (v));
+      }
+#else
+      static
+      symbol_type
+      make_UINTLITERAL (const DTL::IntLitToken *& v)
+      {
+        return symbol_type (token::UINTLITERAL, v);
+      }
+#endif
 
 
     class context
@@ -2295,8 +2343,8 @@ switch (yykind)
     /// Constants.
     enum
     {
-      yylast_ = 281,     ///< Last index in yytable_.
-      yynnts_ = 30,  ///< Number of nonterminal symbols.
+      yylast_ = 257,     ///< Last index in yytable_.
+      yynnts_ = 32,  ///< Number of nonterminal symbols.
       yyfinal_ = 8 ///< Termination state number.
     };
 
@@ -2310,7 +2358,7 @@ switch (yykind)
 
 #line 5 "parser.yy"
 } // DTL
-#line 2314 "frontend.hh"
+#line 2362 "frontend.hh"
 
 
 

@@ -193,12 +193,18 @@ namespace DTL {
         value.copy< DTL::IDToken * > (YY_MOVE (that.value));
         break;
 
+      case symbol_kind::S_comparison: // comparison
+        value.copy< DTL::IFSTMTTYPE > (YY_MOVE (that.value));
+        break;
+
       case symbol_kind::S_backingphyssize: // backingphyssize
       case symbol_kind::S_intlit: // intlit
         value.copy< DTL::IntLitNode* > (YY_MOVE (that.value));
         break;
 
       case symbol_kind::S_INTLITERAL: // INTLITERAL
+      case symbol_kind::S_UINTLITERAL: // UINTLITERAL
+      case symbol_kind::S_comparisonLiteral: // comparisonLiteral
         value.copy< DTL::IntLitToken * > (YY_MOVE (that.value));
         break;
 
@@ -346,12 +352,18 @@ namespace DTL {
         value.move< DTL::IDToken * > (YY_MOVE (s.value));
         break;
 
+      case symbol_kind::S_comparison: // comparison
+        value.move< DTL::IFSTMTTYPE > (YY_MOVE (s.value));
+        break;
+
       case symbol_kind::S_backingphyssize: // backingphyssize
       case symbol_kind::S_intlit: // intlit
         value.move< DTL::IntLitNode* > (YY_MOVE (s.value));
         break;
 
       case symbol_kind::S_INTLITERAL: // INTLITERAL
+      case symbol_kind::S_UINTLITERAL: // UINTLITERAL
+      case symbol_kind::S_comparisonLiteral: // comparisonLiteral
         value.move< DTL::IntLitToken * > (YY_MOVE (s.value));
         break;
 
@@ -568,12 +580,18 @@ namespace DTL {
         value.YY_MOVE_OR_COPY< DTL::IDToken * > (YY_MOVE (that.value));
         break;
 
+      case symbol_kind::S_comparison: // comparison
+        value.YY_MOVE_OR_COPY< DTL::IFSTMTTYPE > (YY_MOVE (that.value));
+        break;
+
       case symbol_kind::S_backingphyssize: // backingphyssize
       case symbol_kind::S_intlit: // intlit
         value.YY_MOVE_OR_COPY< DTL::IntLitNode* > (YY_MOVE (that.value));
         break;
 
       case symbol_kind::S_INTLITERAL: // INTLITERAL
+      case symbol_kind::S_UINTLITERAL: // UINTLITERAL
+      case symbol_kind::S_comparisonLiteral: // comparisonLiteral
         value.YY_MOVE_OR_COPY< DTL::IntLitToken * > (YY_MOVE (that.value));
         break;
 
@@ -705,12 +723,18 @@ namespace DTL {
         value.move< DTL::IDToken * > (YY_MOVE (that.value));
         break;
 
+      case symbol_kind::S_comparison: // comparison
+        value.move< DTL::IFSTMTTYPE > (YY_MOVE (that.value));
+        break;
+
       case symbol_kind::S_backingphyssize: // backingphyssize
       case symbol_kind::S_intlit: // intlit
         value.move< DTL::IntLitNode* > (YY_MOVE (that.value));
         break;
 
       case symbol_kind::S_INTLITERAL: // INTLITERAL
+      case symbol_kind::S_UINTLITERAL: // UINTLITERAL
+      case symbol_kind::S_comparisonLiteral: // comparisonLiteral
         value.move< DTL::IntLitToken * > (YY_MOVE (that.value));
         break;
 
@@ -842,12 +866,18 @@ namespace DTL {
         value.copy< DTL::IDToken * > (that.value);
         break;
 
+      case symbol_kind::S_comparison: // comparison
+        value.copy< DTL::IFSTMTTYPE > (that.value);
+        break;
+
       case symbol_kind::S_backingphyssize: // backingphyssize
       case symbol_kind::S_intlit: // intlit
         value.copy< DTL::IntLitNode* > (that.value);
         break;
 
       case symbol_kind::S_INTLITERAL: // INTLITERAL
+      case symbol_kind::S_UINTLITERAL: // UINTLITERAL
+      case symbol_kind::S_comparisonLiteral: // comparisonLiteral
         value.copy< DTL::IntLitToken * > (that.value);
         break;
 
@@ -977,12 +1007,18 @@ namespace DTL {
         value.move< DTL::IDToken * > (that.value);
         break;
 
+      case symbol_kind::S_comparison: // comparison
+        value.move< DTL::IFSTMTTYPE > (that.value);
+        break;
+
       case symbol_kind::S_backingphyssize: // backingphyssize
       case symbol_kind::S_intlit: // intlit
         value.move< DTL::IntLitNode* > (that.value);
         break;
 
       case symbol_kind::S_INTLITERAL: // INTLITERAL
+      case symbol_kind::S_UINTLITERAL: // UINTLITERAL
+      case symbol_kind::S_comparisonLiteral: // comparisonLiteral
         value.move< DTL::IntLitToken * > (that.value);
         break;
 
@@ -1352,12 +1388,18 @@ namespace DTL {
         yylhs.value.emplace< DTL::IDToken * > ();
         break;
 
+      case symbol_kind::S_comparison: // comparison
+        yylhs.value.emplace< DTL::IFSTMTTYPE > ();
+        break;
+
       case symbol_kind::S_backingphyssize: // backingphyssize
       case symbol_kind::S_intlit: // intlit
         yylhs.value.emplace< DTL::IntLitNode* > ();
         break;
 
       case symbol_kind::S_INTLITERAL: // INTLITERAL
+      case symbol_kind::S_UINTLITERAL: // UINTLITERAL
+      case symbol_kind::S_comparisonLiteral: // comparisonLiteral
         yylhs.value.emplace< DTL::IntLitToken * > ();
         break;
 
@@ -1465,220 +1507,220 @@ namespace DTL {
           switch (yyn)
             {
   case 2: // transformgraph: kernellist activenode
-#line 136 "parser.yy"
+#line 139 "parser.yy"
         {
             yylhs.value.as < DTL::TransformGraph* > () = new TransformGraph(yystack_[1].value.as < std::vector<DTL::DTLKernelNode*> > (), yystack_[0].value.as < DTL::IDNode* > ());
             *root = yylhs.value.as < DTL::TransformGraph* > ();
         }
-#line 1474 "parser.cc"
-    break;
-
-  case 3: // activenode: ACTIVE id SEMICOL
-#line 142 "parser.yy"
-        {
-            yylhs.value.as < DTL::IDNode* > () = yystack_[1].value.as < DTL::IDNode* > ();
-        }
-#line 1482 "parser.cc"
-    break;
-
-  case 4: // kernellist: kernel kernellist
-#line 147 "parser.yy"
-        {
-            yylhs.value.as < std::vector<DTL::DTLKernelNode*> > () = std::vector<DTL::DTLKernelNode*>();
-            yylhs.value.as < std::vector<DTL::DTLKernelNode*> > ().push_back(yystack_[1].value.as < DTL::DTLKernelNode* > ());
-            yylhs.value.as < std::vector<DTL::DTLKernelNode*> > ().insert(yylhs.value.as < std::vector<DTL::DTLKernelNode*> > ().end(), yystack_[0].value.as < std::vector<DTL::DTLKernelNode*> > ().begin(), yystack_[0].value.as < std::vector<DTL::DTLKernelNode*> > ().end());
-        }
-#line 1492 "parser.cc"
-    break;
-
-  case 5: // kernellist: %empty
-#line 153 "parser.yy"
-        {
-            yylhs.value.as < std::vector<DTL::DTLKernelNode*> > () = std::vector<DTL::DTLKernelNode*>();
-        }
-#line 1500 "parser.cc"
-    break;
-
-  case 6: // kernel: DTL backingphyssize id inputlistwrapper ASSIGN LCURLY program RCURLY
-#line 159 "parser.yy"
-        {
-            yylhs.value.as < DTL::DTLKernelNode* > () = new DTLKernelNode(yystack_[5].value.as < DTL::IDNode* > (), yystack_[4].value.as < std::vector<DTL::IDNode*> > (), yystack_[1].value.as < DTL::ProgramNode* > (), yystack_[6].value.as < DTL::IntLitNode* > ());
-        }
-#line 1508 "parser.cc"
-    break;
-
-  case 7: // kernel: DTL backingphyskernel id inputlistwrapper ASSIGN LCURLY program RCURLY
-#line 163 "parser.yy"
-        {
-            yylhs.value.as < DTL::DTLKernelNode* > () = new DTLKernelNode(yystack_[5].value.as < DTL::IDNode* > (), yystack_[4].value.as < std::vector<DTL::IDNode*> > (), yystack_[1].value.as < DTL::ProgramNode* > (), yystack_[6].value.as < DTL::IDNode* > ());
-        }
 #line 1516 "parser.cc"
     break;
 
-  case 8: // backingphyskernel: LESS id GREATER
-#line 169 "parser.yy"
+  case 3: // activenode: ACTIVE id SEMICOL
+#line 145 "parser.yy"
         {
             yylhs.value.as < DTL::IDNode* > () = yystack_[1].value.as < DTL::IDNode* > ();
         }
 #line 1524 "parser.cc"
     break;
 
+  case 4: // kernellist: kernel kernellist
+#line 150 "parser.yy"
+        {
+            yylhs.value.as < std::vector<DTL::DTLKernelNode*> > () = std::vector<DTL::DTLKernelNode*>();
+            yylhs.value.as < std::vector<DTL::DTLKernelNode*> > ().push_back(yystack_[1].value.as < DTL::DTLKernelNode* > ());
+            yylhs.value.as < std::vector<DTL::DTLKernelNode*> > ().insert(yylhs.value.as < std::vector<DTL::DTLKernelNode*> > ().end(), yystack_[0].value.as < std::vector<DTL::DTLKernelNode*> > ().begin(), yystack_[0].value.as < std::vector<DTL::DTLKernelNode*> > ().end());
+        }
+#line 1534 "parser.cc"
+    break;
+
+  case 5: // kernellist: %empty
+#line 156 "parser.yy"
+        {
+            yylhs.value.as < std::vector<DTL::DTLKernelNode*> > () = std::vector<DTL::DTLKernelNode*>();
+        }
+#line 1542 "parser.cc"
+    break;
+
+  case 6: // kernel: DTL backingphyssize id inputlistwrapper ASSIGN LCURLY program RCURLY
+#line 162 "parser.yy"
+        {
+            yylhs.value.as < DTL::DTLKernelNode* > () = new DTLKernelNode(yystack_[5].value.as < DTL::IDNode* > (), yystack_[4].value.as < std::vector<DTL::IDNode*> > (), yystack_[1].value.as < DTL::ProgramNode* > (), yystack_[6].value.as < DTL::IntLitNode* > ());
+        }
+#line 1550 "parser.cc"
+    break;
+
+  case 7: // kernel: DTL backingphyskernel id inputlistwrapper ASSIGN LCURLY program RCURLY
+#line 166 "parser.yy"
+        {
+            yylhs.value.as < DTL::DTLKernelNode* > () = new DTLKernelNode(yystack_[5].value.as < DTL::IDNode* > (), yystack_[4].value.as < std::vector<DTL::IDNode*> > (), yystack_[1].value.as < DTL::ProgramNode* > (), yystack_[6].value.as < DTL::IDNode* > ());
+        }
+#line 1558 "parser.cc"
+    break;
+
+  case 8: // backingphyskernel: LESS id GREATER
+#line 172 "parser.yy"
+        {
+            yylhs.value.as < DTL::IDNode* > () = yystack_[1].value.as < DTL::IDNode* > ();
+        }
+#line 1566 "parser.cc"
+    break;
+
   case 9: // backingphyssize: LESS intlit GREATER
-#line 174 "parser.yy"
+#line 177 "parser.yy"
         {
             yylhs.value.as < DTL::IntLitNode* > () = yystack_[1].value.as < DTL::IntLitNode* > ();
         }
-#line 1532 "parser.cc"
+#line 1574 "parser.cc"
     break;
 
   case 10: // inputlistwrapper: COLON inputlist
-#line 180 "parser.yy"
+#line 183 "parser.yy"
         {
             yylhs.value.as < std::vector<DTL::IDNode*> > () = yystack_[0].value.as < std::vector<DTL::IDNode*> > ();
         }
-#line 1540 "parser.cc"
+#line 1582 "parser.cc"
     break;
 
   case 11: // inputlistwrapper: %empty
-#line 184 "parser.yy"
+#line 187 "parser.yy"
         {
             yylhs.value.as < std::vector<DTL::IDNode*> > () = std::vector<IDNode*>();
         }
-#line 1548 "parser.cc"
+#line 1590 "parser.cc"
     break;
 
   case 12: // inputlist: id COMMA inputlist
-#line 189 "parser.yy"
+#line 192 "parser.yy"
         {
             yylhs.value.as < std::vector<DTL::IDNode*> > () = std::vector<IDNode*>();
             yylhs.value.as < std::vector<DTL::IDNode*> > ().push_back(yystack_[2].value.as < DTL::IDNode* > ());
             yylhs.value.as < std::vector<DTL::IDNode*> > ().insert(yylhs.value.as < std::vector<DTL::IDNode*> > ().end(), yystack_[0].value.as < std::vector<DTL::IDNode*> > ().begin(), yystack_[0].value.as < std::vector<DTL::IDNode*> > ().end());
         }
-#line 1558 "parser.cc"
+#line 1600 "parser.cc"
     break;
 
   case 13: // inputlist: id
-#line 195 "parser.yy"
+#line 198 "parser.yy"
         {
             yylhs.value.as < std::vector<DTL::IDNode*> > () = std::vector<IDNode*>();
             yylhs.value.as < std::vector<DTL::IDNode*> > ().push_back(yystack_[0].value.as < DTL::IDNode* > ());
         }
-#line 1567 "parser.cc"
+#line 1609 "parser.cc"
     break;
 
   case 14: // program: constdecls forstatement
-#line 202 "parser.yy"
+#line 205 "parser.yy"
         {
             yystack_[1].value.as < std::vector<DTL::StmtNode*> > ().push_back(yystack_[0].value.as < DTL::ForStmtNode* > ());
             yylhs.value.as < DTL::ProgramNode* > () = new ProgramNode(yystack_[1].value.as < std::vector<DTL::StmtNode*> > ());
   
         }
-#line 1577 "parser.cc"
+#line 1619 "parser.cc"
     break;
 
   case 15: // constdecls: constdecls constdecl
-#line 208 "parser.yy"
+#line 211 "parser.yy"
         {
             yystack_[1].value.as < std::vector<DTL::StmtNode*> > ().push_back(yystack_[0].value.as < DTL::StmtNode* > ());
             yylhs.value.as < std::vector<DTL::StmtNode*> > () = yystack_[1].value.as < std::vector<DTL::StmtNode*> > ();
         }
-#line 1586 "parser.cc"
+#line 1628 "parser.cc"
     break;
 
   case 16: // constdecls: constdecls metadatastreamdecl
-#line 213 "parser.yy"
+#line 216 "parser.yy"
         {
             yystack_[1].value.as < std::vector<DTL::StmtNode*> > ().push_back(yystack_[0].value.as < DTL::MetadataStreamDeclNode* > ());
             yylhs.value.as < std::vector<DTL::StmtNode*> > () = yystack_[1].value.as < std::vector<DTL::StmtNode*> > ();
         }
-#line 1595 "parser.cc"
+#line 1637 "parser.cc"
     break;
 
   case 17: // constdecls: %empty
-#line 218 "parser.yy"
+#line 221 "parser.yy"
         {
             auto ret = std::vector<DTL::StmtNode*>();
             yylhs.value.as < std::vector<DTL::StmtNode*> > () = ret;
         }
-#line 1604 "parser.cc"
+#line 1646 "parser.cc"
     break;
 
   case 18: // metadatastreamdecl: METADATASTREAM LESS intlit COMMA intlit GREATER id SEMICOL
-#line 224 "parser.yy"
+#line 227 "parser.yy"
         {
             const Position * p = new Position(yystack_[7].value.as < DTL::Token * > ()->pos(), yystack_[0].value.as < DTL::Token * > ()->pos());
             yylhs.value.as < DTL::MetadataStreamDeclNode* > () = new MetadataStreamDeclNode(p, new MetadataStreamTypeNode(yystack_[7].value.as < DTL::Token * > ()->pos()), yystack_[1].value.as < DTL::IDNode* > (), yystack_[5].value.as < DTL::IntLitNode* > (), yystack_[3].value.as < DTL::IntLitNode* > ());
         }
-#line 1613 "parser.cc"
+#line 1655 "parser.cc"
     break;
 
   case 19: // metadatastreamdecl: METADATASTREAM LESS intlit COMMA id GREATER id SEMICOL
-#line 229 "parser.yy"
+#line 232 "parser.yy"
         {
             const Position * p = new Position(yystack_[7].value.as < DTL::Token * > ()->pos(), yystack_[0].value.as < DTL::Token * > ()->pos());
             yylhs.value.as < DTL::MetadataStreamDeclNode* > () = new MetadataStreamDeclNode(p, new MetadataStreamTypeNode(yystack_[7].value.as < DTL::Token * > ()->pos()), yystack_[1].value.as < DTL::IDNode* > (), yystack_[5].value.as < DTL::IntLitNode* > (), yystack_[3].value.as < DTL::IDNode* > ());
         }
-#line 1622 "parser.cc"
+#line 1664 "parser.cc"
     break;
 
   case 20: // constdecl: type id ASSIGN intlit SEMICOL
-#line 235 "parser.yy"
+#line 238 "parser.yy"
         {
             const Position * p = new Position(yystack_[4].value.as < DTL::TypeNode* > ()->pos(), yystack_[0].value.as < DTL::Token * > ()->pos());
             yylhs.value.as < DTL::StmtNode* > () = new ConstDeclNode(p, yystack_[4].value.as < DTL::TypeNode* > (), yystack_[3].value.as < DTL::IDNode* > (), yystack_[1].value.as < DTL::IntLitNode* > ());
         }
-#line 1631 "parser.cc"
+#line 1673 "parser.cc"
     break;
 
   case 21: // constdecl: NOPT type id ASSIGN intlit SEMICOL
-#line 240 "parser.yy"
+#line 243 "parser.yy"
         {
             const Position * p = new Position(yystack_[4].value.as < DTL::TypeNode* > ()->pos(), yystack_[0].value.as < DTL::Token * > ()->pos());
             auto decl = new ConstDeclNode(p, yystack_[4].value.as < DTL::TypeNode* > (), yystack_[3].value.as < DTL::IDNode* > (), yystack_[1].value.as < DTL::IntLitNode* > ());
             decl->SetOpt(false);
             yylhs.value.as < DTL::StmtNode* > () = decl;
         }
-#line 1642 "parser.cc"
+#line 1684 "parser.cc"
     break;
 
   case 22: // constdecl: type id ASSIGN LCURLY intlist RCURLY SEMICOL
-#line 247 "parser.yy"
+#line 250 "parser.yy"
         {
              const Position * p = new Position(yystack_[6].value.as < DTL::TypeNode* > ()->pos(), yystack_[1].value.as < DTL::Token * > ()->pos());
             yylhs.value.as < DTL::StmtNode* > () = new ConstArrayDeclNode(yystack_[6].value.as < DTL::TypeNode* > ()->pos(), yystack_[6].value.as < DTL::TypeNode* > (), yystack_[5].value.as < DTL::IDNode* > (), yystack_[2].value.as < std::vector<IntLitNode*> > ());
         }
-#line 1651 "parser.cc"
+#line 1693 "parser.cc"
     break;
 
   case 23: // intlist: intlit COMMA intlist
-#line 254 "parser.yy"
+#line 257 "parser.yy"
         {
             yylhs.value.as < std::vector<IntLitNode*> > () = std::vector<DTL::IntLitNode*>();
             yylhs.value.as < std::vector<IntLitNode*> > ().push_back(yystack_[2].value.as < DTL::IntLitNode* > ());
             yylhs.value.as < std::vector<IntLitNode*> > ().insert(yylhs.value.as < std::vector<IntLitNode*> > ().end(), yystack_[0].value.as < std::vector<IntLitNode*> > ().begin(), yystack_[0].value.as < std::vector<IntLitNode*> > ().end());
         }
-#line 1661 "parser.cc"
+#line 1703 "parser.cc"
     break;
 
   case 24: // intlist: intlit
-#line 260 "parser.yy"
+#line 263 "parser.yy"
         {
             yylhs.value.as < std::vector<IntLitNode*> > () = std::vector<DTL::IntLitNode*>();
             yylhs.value.as < std::vector<IntLitNode*> > ().push_back(yystack_[0].value.as < DTL::IntLitNode* > ());
         }
-#line 1670 "parser.cc"
+#line 1712 "parser.cc"
     break;
 
   case 25: // intlist: %empty
-#line 265 "parser.yy"
+#line 268 "parser.yy"
         {
             yylhs.value.as < std::vector<IntLitNode*> > () = std::vector<DTL::IntLitNode*>();
         }
-#line 1678 "parser.cc"
+#line 1720 "parser.cc"
     break;
 
   case 26: // forstatement: FOR LPAREN constdecl expr SEMICOL unarystmt RPAREN LCURLY forstatement RCURLY
-#line 272 "parser.yy"
+#line 275 "parser.yy"
         {
             const Position * p = new Position(yystack_[9].value.as < DTL::Token * > ()->pos(), yystack_[0].value.as < DTL::Token * > ()->pos());
             std::vector<StmtNode*> stmt_vec;
@@ -1686,304 +1728,327 @@ namespace DTL {
             yylhs.value.as < DTL::ForStmtNode* > () = new ForStmtNode(p, yystack_[7].value.as < DTL::StmtNode* > (), yystack_[6].value.as < DTL::ExpNode* > (), yystack_[4].value.as < DTL::StmtNode* > (), stmt_vec);
 
         }
-#line 1690 "parser.cc"
+#line 1732 "parser.cc"
     break;
 
   case 27: // forstatement: FOR LPAREN constdecl expr SEMICOL unarystmt RPAREN LCURLY innernest RCURLY
-#line 280 "parser.yy"
+#line 283 "parser.yy"
         {
             const Position * p = new Position(yystack_[9].value.as < DTL::Token * > ()->pos(), yystack_[0].value.as < DTL::Token * > ()->pos());
             yylhs.value.as < DTL::ForStmtNode* > () = new ForStmtNode(p, yystack_[7].value.as < DTL::StmtNode* > (), yystack_[6].value.as < DTL::ExpNode* > (), yystack_[4].value.as < DTL::StmtNode* > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > ());
         }
-#line 1699 "parser.cc"
+#line 1741 "parser.cc"
     break;
 
   case 28: // outstatements: outstatements outstatement
-#line 285 "parser.yy"
+#line 288 "parser.yy"
         {
             yystack_[1].value.as < std::vector<DTL::StmtNode*> > ().push_back(yystack_[0].value.as < DTL::StmtNode* > ());
             yylhs.value.as < std::vector<DTL::StmtNode*> > () = yystack_[1].value.as < std::vector<DTL::StmtNode*> > ();
         }
-#line 1708 "parser.cc"
+#line 1750 "parser.cc"
     break;
 
   case 29: // outstatements: outstatement
-#line 290 "parser.yy"
+#line 293 "parser.yy"
         {
             std::vector<StmtNode*> stmt_vec;
             stmt_vec.push_back(yystack_[0].value.as < DTL::StmtNode* > ());
             yylhs.value.as < std::vector<DTL::StmtNode*> > () = stmt_vec;
         }
-#line 1718 "parser.cc"
+#line 1760 "parser.cc"
     break;
 
   case 30: // innernest: outstatements
-#line 298 "parser.yy"
+#line 301 "parser.yy"
     {
         yylhs.value.as < std::vector<DTL::StmtNode*> > () = yystack_[0].value.as < std::vector<DTL::StmtNode*> > ();
     }
-#line 1726 "parser.cc"
+#line 1768 "parser.cc"
     break;
 
   case 31: // innernest: ifstatement
-#line 302 "parser.yy"
+#line 305 "parser.yy"
     {
         yylhs.value.as < std::vector<DTL::StmtNode*> > () = {yystack_[0].value.as < DTL::StmtNode* > ()};
     }
-#line 1734 "parser.cc"
+#line 1776 "parser.cc"
     break;
 
   case 32: // innernest: switchstatement
-#line 306 "parser.yy"
+#line 309 "parser.yy"
     {
         yylhs.value.as < std::vector<DTL::StmtNode*> > () = {yystack_[0].value.as < DTL::StmtNode* > ()};
     }
-#line 1742 "parser.cc"
+#line 1784 "parser.cc"
     break;
 
-  case 33: // ifstatement: IF LPAREN ISEVEN id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-#line 311 "parser.yy"
-        {
-            yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[11].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::IS_EVEN);
-        }
-#line 1750 "parser.cc"
-    break;
-
-  case 34: // ifstatement: IF LPAREN id LESS id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-#line 315 "parser.yy"
-        {
-            yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[12].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[10].value.as < DTL::IDNode* > (),yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::LT);
-        }
-#line 1758 "parser.cc"
-    break;
-
-  case 35: // ifstatement: IF LPAREN id LESSEQUAL id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-#line 319 "parser.yy"
-        {
-            yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[12].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[10].value.as < DTL::IDNode* > (),yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::LTE);
-        }
-#line 1766 "parser.cc"
-    break;
-
-  case 36: // ifstatement: IF LPAREN id GREATER id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-#line 323 "parser.yy"
-        {
-            yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[12].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[10].value.as < DTL::IDNode* > (),yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::GT);
-        }
-#line 1774 "parser.cc"
-    break;
-
-  case 37: // ifstatement: IF LPAREN id GREATEREQUAL id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-#line 327 "parser.yy"
-        {
-            yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[12].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[10].value.as < DTL::IDNode* > (),yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::GTE);
-        }
-#line 1782 "parser.cc"
-    break;
-
-  case 38: // ifstatement: IF LPAREN ISEDGE id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-#line 331 "parser.yy"
-        {
-            yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[11].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (),  yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::EDGE);
-        }
+  case 33: // comparison: LESS
+#line 313 "parser.yy"
+                          { yylhs.value.as < DTL::IFSTMTTYPE > () = IFSTMTTYPE::LT; }
 #line 1790 "parser.cc"
     break;
 
-  case 39: // ifstatement: IF LPAREN ISEDGE id OR ISEDGE id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-#line 335 "parser.yy"
+  case 34: // comparison: GREATER
+#line 314 "parser.yy"
+                          { yylhs.value.as < DTL::IFSTMTTYPE > () = IFSTMTTYPE::GT; }
+#line 1796 "parser.cc"
+    break;
+
+  case 35: // comparison: LESSEQUAL
+#line 315 "parser.yy"
+                          { yylhs.value.as < DTL::IFSTMTTYPE > () = IFSTMTTYPE::LTE; }
+#line 1802 "parser.cc"
+    break;
+
+  case 36: // comparison: GREATEREQUAL
+#line 316 "parser.yy"
+                          { yylhs.value.as < DTL::IFSTMTTYPE > () = IFSTMTTYPE::GTE; }
+#line 1808 "parser.cc"
+    break;
+
+  case 37: // comparisonLiteral: INTLITERAL
+#line 318 "parser.yy"
+                    { yylhs.value.as < DTL::IntLitToken * > () = yystack_[0].value.as < DTL::IntLitToken * > (); }
+#line 1814 "parser.cc"
+    break;
+
+  case 38: // comparisonLiteral: UINTLITERAL
+#line 318 "parser.yy"
+                                 { yylhs.value.as < DTL::IntLitToken * > () = yystack_[0].value.as < DTL::IntLitToken * > (); }
+#line 1820 "parser.cc"
+    break;
+
+  case 39: // ifstatement: IF LPAREN ISEVEN id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
+#line 321 "parser.yy"
+        {
+            yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[11].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::IS_EVEN);
+        }
+#line 1828 "parser.cc"
+    break;
+
+  case 40: // ifstatement: IF LPAREN id comparison id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
+#line 325 "parser.yy"
+        {
+            yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[12].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[10].value.as < DTL::IDNode* > (), yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), yystack_[9].value.as < DTL::IFSTMTTYPE > ());
+        }
+#line 1836 "parser.cc"
+    break;
+
+  case 41: // ifstatement: IF LPAREN id comparison comparisonLiteral RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
+#line 329 "parser.yy"
+        {
+            const int64_t value = yystack_[8].value.as < DTL::IntLitToken * > ()->num();
+            if (value < 0 || value > UINT32_MAX)
+                throw syntax_error("Comparison literal must fit in an unsigned 32-bit register");
+            yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[12].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[10].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), yystack_[9].value.as < DTL::IFSTMTTYPE > (), value);
+        }
+#line 1847 "parser.cc"
+    break;
+
+  case 42: // ifstatement: IF LPAREN ISEDGE id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
+#line 336 "parser.yy"
+        {
+            yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[11].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (),  yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::EDGE);
+        }
+#line 1855 "parser.cc"
+    break;
+
+  case 43: // ifstatement: IF LPAREN ISEDGE id OR ISEDGE id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
+#line 340 "parser.yy"
         {
             yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[14].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[11].value.as < DTL::IDNode* > (),yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::EDGE2OR);
         }
-#line 1798 "parser.cc"
+#line 1863 "parser.cc"
     break;
 
-  case 40: // ifstatement: IF LPAREN ISEDGE id AND ISEDGE id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-#line 339 "parser.yy"
+  case 44: // ifstatement: IF LPAREN ISEDGE id AND ISEDGE id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
+#line 344 "parser.yy"
         {
             yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[14].value.as < DTL::Token * > ()->pos(), std::vector<IDNode*>{yystack_[11].value.as < DTL::IDNode* > (),yystack_[8].value.as < DTL::IDNode* > ()}, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::EDGE2AND);
         }
-#line 1806 "parser.cc"
+#line 1871 "parser.cc"
     break;
 
-  case 41: // ifstatement: IF LPAREN PAD id id id id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-#line 343 "parser.yy"
+  case 45: // ifstatement: IF LPAREN PAD id id id id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
+#line 348 "parser.yy"
         {
             std::vector<IDNode*> ids = {yystack_[11].value.as < DTL::IDNode* > (), yystack_[10].value.as < DTL::IDNode* > (), yystack_[9].value.as < DTL::IDNode* > (), yystack_[8].value.as < DTL::IDNode* > ()};
             yylhs.value.as < DTL::StmtNode* > () = new IfStmtNode(yystack_[14].value.as < DTL::Token * > ()->pos(), ids, yystack_[5].value.as < std::vector<DTL::StmtNode*> > (), yystack_[1].value.as < std::vector<DTL::StmtNode*> > (), IFSTMTTYPE::PAD);
         }
-#line 1815 "parser.cc"
+#line 1880 "parser.cc"
     break;
 
-  case 42: // switchstatement: SWITCH LPAREN id RPAREN LCURLY casestatements RCURLY
-#line 355 "parser.yy"
+  case 46: // switchstatement: SWITCH LPAREN id RPAREN LCURLY casestatements RCURLY
+#line 360 "parser.yy"
         {
             std::reverse(yystack_[1].value.as < std::vector<std::vector<DTL::StmtNode*>> > ().begin(), yystack_[1].value.as < std::vector<std::vector<DTL::StmtNode*>> > ().end());
             yylhs.value.as < DTL::StmtNode* > () = new SwitchStmtNode(yystack_[6].value.as < DTL::Token * > ()->pos(), yystack_[4].value.as < DTL::IDNode* > (), yystack_[1].value.as < std::vector<std::vector<DTL::StmtNode*>> > ());
         }
-#line 1824 "parser.cc"
+#line 1889 "parser.cc"
     break;
 
-  case 43: // casestatements: casestatement casestatements
-#line 362 "parser.yy"
+  case 47: // casestatements: casestatement casestatements
+#line 367 "parser.yy"
     {    
         yystack_[0].value.as < std::vector<std::vector<DTL::StmtNode*>> > ().push_back(yystack_[1].value.as < std::vector<DTL::StmtNode*> > ());
         yylhs.value.as < std::vector<std::vector<DTL::StmtNode*>> > () = yystack_[0].value.as < std::vector<std::vector<DTL::StmtNode*>> > ();
     }
-#line 1833 "parser.cc"
+#line 1898 "parser.cc"
     break;
 
-  case 44: // casestatements: casestatement
-#line 367 "parser.yy"
+  case 48: // casestatements: casestatement
+#line 372 "parser.yy"
     {
         yylhs.value.as < std::vector<std::vector<DTL::StmtNode*>> > () = {yystack_[0].value.as < std::vector<DTL::StmtNode*> > ()};
     }
-#line 1841 "parser.cc"
+#line 1906 "parser.cc"
     break;
 
-  case 45: // casestatement: CASE COLON outstatements
-#line 372 "parser.yy"
+  case 49: // casestatement: CASE COLON outstatements
+#line 377 "parser.yy"
     {
         yylhs.value.as < std::vector<DTL::StmtNode*> > () = yystack_[0].value.as < std::vector<DTL::StmtNode*> > ();
     }
-#line 1849 "parser.cc"
+#line 1914 "parser.cc"
     break;
 
-  case 46: // outstatement: OUT ASSIGN expr SEMICOL
-#line 379 "parser.yy"
+  case 50: // outstatement: OUT ASSIGN expr SEMICOL
+#line 384 "parser.yy"
             {
                 const Position * p = new Position(yystack_[3].value.as < DTL::Token * > ()->pos(), yystack_[0].value.as < DTL::Token * > ()->pos());
                 yylhs.value.as < DTL::StmtNode* > () = new OutStmtNode(p, yystack_[1].value.as < DTL::ExpNode* > ());
             }
-#line 1858 "parser.cc"
+#line 1923 "parser.cc"
     break;
 
-  case 47: // type: INT
-#line 385 "parser.yy"
+  case 51: // type: INT
+#line 390 "parser.yy"
     {
         yylhs.value.as < DTL::TypeNode* > () = new IntTypeNode(yystack_[0].value.as < DTL::Token * > ()->pos());
     }
-#line 1866 "parser.cc"
+#line 1931 "parser.cc"
     break;
 
-  case 48: // expr: expr CROSS expr
-#line 389 "parser.yy"
+  case 52: // expr: expr CROSS expr
+#line 394 "parser.yy"
     {
         const Position * p = new Position(yystack_[2].value.as < DTL::ExpNode* > ()->pos(), yystack_[0].value.as < DTL::ExpNode* > ()->pos());
         yylhs.value.as < DTL::ExpNode* > () = new PlusNode(p, yystack_[2].value.as < DTL::ExpNode* > (), yystack_[0].value.as < DTL::ExpNode* > ());
     }
-#line 1875 "parser.cc"
+#line 1940 "parser.cc"
     break;
 
-  case 49: // expr: expr LESS expr
-#line 394 "parser.yy"
+  case 53: // expr: expr LESS expr
+#line 399 "parser.yy"
     {
         const Position * p = new Position(yystack_[2].value.as < DTL::ExpNode* > ()->pos(), yystack_[0].value.as < DTL::ExpNode* > ()->pos());
         yylhs.value.as < DTL::ExpNode* > () = new LessNode(p, yystack_[2].value.as < DTL::ExpNode* > (), yystack_[0].value.as < DTL::ExpNode* > ());
     }
-#line 1884 "parser.cc"
+#line 1949 "parser.cc"
     break;
 
-  case 50: // expr: expr STAR expr
-#line 399 "parser.yy"
+  case 54: // expr: expr STAR expr
+#line 404 "parser.yy"
     {
         const Position * p = new Position(yystack_[2].value.as < DTL::ExpNode* > ()->pos(), yystack_[0].value.as < DTL::ExpNode* > ()->pos());
         yylhs.value.as < DTL::ExpNode* > () = new TimesNode(p, yystack_[2].value.as < DTL::ExpNode* > (), yystack_[0].value.as < DTL::ExpNode* > ());
     }
-#line 1893 "parser.cc"
+#line 1958 "parser.cc"
     break;
 
-  case 51: // expr: expr MINUS expr
-#line 404 "parser.yy"
+  case 55: // expr: expr MINUS expr
+#line 409 "parser.yy"
     {
         const Position * p = new Position(yystack_[2].value.as < DTL::ExpNode* > ()->pos(), yystack_[0].value.as < DTL::ExpNode* > ()->pos());
         yylhs.value.as < DTL::ExpNode* > () = new MinusNode(p, yystack_[2].value.as < DTL::ExpNode* > (), yystack_[0].value.as < DTL::ExpNode* > ());
     }
-#line 1902 "parser.cc"
-    break;
-
-  case 52: // expr: term
-#line 409 "parser.yy"
-    {
-        yylhs.value.as < DTL::ExpNode* > () = yystack_[0].value.as < DTL::ExpNode* > ();
-    }
-#line 1910 "parser.cc"
-    break;
-
-  case 53: // unarystmt: loc POSTINC
-#line 414 "parser.yy"
-        {
-            const Position* p = new Position(yystack_[1].value.as < DTL::LocNode* > ()->pos(), yystack_[0].value.as < DTL::Token * > ()->pos());
-            yylhs.value.as < DTL::StmtNode* > () = new PostIncStmtNode(p, yystack_[1].value.as < DTL::LocNode* > ());
-        }
-#line 1919 "parser.cc"
-    break;
-
-  case 54: // term: factor
-#line 422 "parser.yy"
-    {
-        yylhs.value.as < DTL::ExpNode* > () = yystack_[0].value.as < DTL::ExpNode* > ();
-    }
-#line 1927 "parser.cc"
-    break;
-
-  case 55: // term: LPAREN expr RPAREN
-#line 426 "parser.yy"
-    {
-        yylhs.value.as < DTL::ExpNode* > () = yystack_[1].value.as < DTL::ExpNode* > ();
-    }
-#line 1935 "parser.cc"
-    break;
-
-  case 56: // factor: intlit
-#line 430 "parser.yy"
-    {
-        yylhs.value.as < DTL::ExpNode* > () = yystack_[0].value.as < DTL::IntLitNode* > ();
-    }
-#line 1943 "parser.cc"
-    break;
-
-  case 57: // factor: loc
-#line 434 "parser.yy"
-    {
-        yylhs.value.as < DTL::ExpNode* > () = yystack_[0].value.as < DTL::LocNode* > ();
-    }
-#line 1951 "parser.cc"
-    break;
-
-  case 58: // intlit: INTLITERAL
-#line 438 "parser.yy"
-    {
-        yylhs.value.as < DTL::IntLitNode* > () = new IntLitNode(yystack_[0].value.as < DTL::IntLitToken * > ()->pos(), yystack_[0].value.as < DTL::IntLitToken * > ()->num());
-    }
-#line 1959 "parser.cc"
-    break;
-
-  case 59: // loc: id
-#line 443 "parser.yy"
-    {
-        yylhs.value.as < DTL::LocNode* > () = yystack_[0].value.as < DTL::IDNode* > ();
-    }
 #line 1967 "parser.cc"
     break;
 
-  case 60: // loc: id LBRACKET id RBRACKET
-#line 447 "parser.yy"
+  case 56: // expr: term
+#line 414 "parser.yy"
     {
-        yylhs.value.as < DTL::LocNode* > () = new ArrayIndexNode(yystack_[3].value.as < DTL::IDNode* > ()->pos(), yystack_[3].value.as < DTL::IDNode* > (), yystack_[1].value.as < DTL::IDNode* > ());
+        yylhs.value.as < DTL::ExpNode* > () = yystack_[0].value.as < DTL::ExpNode* > ();
     }
 #line 1975 "parser.cc"
     break;
 
-  case 61: // id: ID
+  case 57: // unarystmt: loc POSTINC
+#line 419 "parser.yy"
+        {
+            const Position* p = new Position(yystack_[1].value.as < DTL::LocNode* > ()->pos(), yystack_[0].value.as < DTL::Token * > ()->pos());
+            yylhs.value.as < DTL::StmtNode* > () = new PostIncStmtNode(p, yystack_[1].value.as < DTL::LocNode* > ());
+        }
+#line 1984 "parser.cc"
+    break;
+
+  case 58: // term: factor
+#line 427 "parser.yy"
+    {
+        yylhs.value.as < DTL::ExpNode* > () = yystack_[0].value.as < DTL::ExpNode* > ();
+    }
+#line 1992 "parser.cc"
+    break;
+
+  case 59: // term: LPAREN expr RPAREN
+#line 431 "parser.yy"
+    {
+        yylhs.value.as < DTL::ExpNode* > () = yystack_[1].value.as < DTL::ExpNode* > ();
+    }
+#line 2000 "parser.cc"
+    break;
+
+  case 60: // factor: intlit
+#line 435 "parser.yy"
+    {
+        yylhs.value.as < DTL::ExpNode* > () = yystack_[0].value.as < DTL::IntLitNode* > ();
+    }
+#line 2008 "parser.cc"
+    break;
+
+  case 61: // factor: loc
+#line 439 "parser.yy"
+    {
+        yylhs.value.as < DTL::ExpNode* > () = yystack_[0].value.as < DTL::LocNode* > ();
+    }
+#line 2016 "parser.cc"
+    break;
+
+  case 62: // intlit: INTLITERAL
+#line 443 "parser.yy"
+    {
+        yylhs.value.as < DTL::IntLitNode* > () = new IntLitNode(yystack_[0].value.as < DTL::IntLitToken * > ()->pos(), yystack_[0].value.as < DTL::IntLitToken * > ()->num());
+    }
+#line 2024 "parser.cc"
+    break;
+
+  case 63: // loc: id
+#line 448 "parser.yy"
+    {
+        yylhs.value.as < DTL::LocNode* > () = yystack_[0].value.as < DTL::IDNode* > ();
+    }
+#line 2032 "parser.cc"
+    break;
+
+  case 64: // loc: id LBRACKET id RBRACKET
 #line 452 "parser.yy"
+    {
+        yylhs.value.as < DTL::LocNode* > () = new ArrayIndexNode(yystack_[3].value.as < DTL::IDNode* > ()->pos(), yystack_[3].value.as < DTL::IDNode* > (), yystack_[1].value.as < DTL::IDNode* > ());
+    }
+#line 2040 "parser.cc"
+    break;
+
+  case 65: // id: ID
+#line 457 "parser.yy"
     {
         yylhs.value.as < DTL::IDNode* > () = new IDNode(yystack_[0].value.as < DTL::IDToken * > ()->pos(), yystack_[0].value.as < DTL::IDToken * > ()->value());
     }
-#line 1983 "parser.cc"
+#line 2048 "parser.cc"
     break;
 
 
-#line 1987 "parser.cc"
+#line 2052 "parser.cc"
 
             default:
               break;
@@ -2331,188 +2396,178 @@ namespace DTL {
   }
 
 
-  const signed char Parser::yypact_ninf_ = -55;
+  const signed char Parser::yypact_ninf_ = -125;
 
   const signed char Parser::yytable_ninf_ = -1;
 
   const short
   Parser::yypact_[] =
   {
-     -24,     8,    23,     9,   -24,    39,    33,    33,   -55,    33,
-     -55,   -55,   -55,   -55,    41,    44,    32,    32,    54,   -55,
-     -55,    33,    56,    78,   -55,   -55,    53,    90,    93,    33,
-     -55,   -55,   -55,    81,     6,    92,   -55,   103,   -55,    99,
-     107,   -55,   -55,   -55,    33,   -55,    33,   174,   119,   126,
-     134,     2,   116,    27,   119,     2,    31,   -55,   -55,   -55,
-     -55,   150,    39,   119,   141,   161,    51,     2,     2,    33,
-       2,     2,    33,   175,   176,   169,   166,   -55,   -55,   -55,
-      18,   -11,   172,   177,   -55,   171,   167,    33,    33,   179,
-     119,   185,   -55,   -55,   180,   181,   -55,   -55,    57,   -55,
-     -55,   197,   188,   189,   187,   183,   190,   -55,   -55,   -55,
-       2,    33,    -2,   -55,   -55,   -55,    55,   191,    33,    33,
-      33,   139,   -55,   199,   192,    -6,    33,    33,    33,    33,
-      33,   178,   202,   203,   182,   184,    33,   195,   196,   198,
-     200,   193,   204,   178,   183,   183,    33,    33,    33,   210,
-     213,   214,   215,   183,   -55,   -55,     4,    15,   207,   208,
-     209,   183,   183,   183,   183,   183,   201,   205,   219,   220,
-     221,    50,    63,    71,    72,   222,   224,   183,   183,   183,
-     206,   211,   212,   216,   183,   183,    73,    75,    79,   225,
-     226,   229,   230,    83,    89,   217,   218,   223,   183,   183,
-     183,   183,   -55,   -55,   231,   232,   235,   114,   136,   142,
-     153,   183,   183,   183,   -55,   -55,   -55,   -55,   154,   155,
-     156,   -55,   -55,   -55
+     -26,    14,    31,    20,   -26,    40,    33,    33,  -125,    33,
+    -125,  -125,  -125,  -125,    60,    80,    51,    51,    74,  -125,
+    -125,    33,    96,    98,  -125,  -125,    76,   108,   111,    33,
+    -125,  -125,  -125,    94,     6,   119,  -125,   121,  -125,   118,
+     128,  -125,  -125,  -125,    33,  -125,    33,   105,   152,   135,
+     136,    95,   146,    27,   152,    95,     0,  -125,  -125,  -125,
+    -125,   147,    40,   152,   151,   153,   103,    95,    95,    33,
+      95,    95,    33,   161,   162,   158,   154,  -125,  -125,  -125,
+      45,   -12,   160,   163,  -125,   156,   157,    33,    33,   164,
+     152,   171,  -125,  -125,   165,   166,  -125,  -125,    66,  -125,
+    -125,   177,   172,   173,   174,   167,   175,  -125,  -125,  -125,
+      95,    33,    58,  -125,  -125,  -125,   115,   170,    33,    33,
+      33,   155,  -125,   181,   176,    10,    33,  -125,  -125,  -125,
+    -125,     1,   168,   184,   186,   169,   178,    33,  -125,  -125,
+     179,   180,   182,   183,   168,   167,   167,    33,    33,    33,
+     190,   192,   167,  -125,  -125,    -1,    57,   185,   187,   188,
+     167,   167,   167,   189,   191,   195,   198,   199,   102,   109,
+     201,   203,   167,   167,   167,   193,   194,   167,   167,   120,
+     129,   130,   204,   205,   131,   132,   196,   197,   200,   167,
+     167,  -125,  -125,   206,   207,   208,   133,   139,   167,   167,
+     167,  -125,  -125,   140,   141,   142,  -125,  -125,  -125
   };
 
   const signed char
   Parser::yydefact_[] =
   {
        5,     0,     0,     0,     5,     0,     0,     0,     1,     0,
-       2,     4,    61,    58,     0,     0,    11,    11,     0,     9,
+       2,     4,    65,    62,     0,     0,    11,    11,     0,     9,
        8,     0,     0,     0,     3,    10,    13,     0,     0,     0,
-      17,    17,    12,     0,     0,     0,     7,     0,    47,     0,
+      17,    17,    12,     0,     0,     0,     7,     0,    51,     0,
        0,    16,    15,    14,     0,     6,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,    52,    54,    56,
-      57,    59,     0,    25,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,    24,    20,    21,    55,
-      49,    48,     0,     0,    50,    51,     0,     0,     0,     0,
-      25,     0,    53,    60,     0,     0,    22,    23,     0,    18,
+       0,     0,     0,     0,     0,     0,     0,    56,    58,    60,
+      61,    63,     0,    25,     0,     0,     0,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,    24,    20,    21,    59,
+      53,    52,     0,     0,    54,    55,     0,     0,     0,     0,
+      25,     0,    57,    64,     0,     0,    22,    23,     0,    18,
       19,     0,     0,     0,     0,    30,     0,    31,    32,    29,
        0,     0,     0,    26,    28,    27,     0,     0,     0,     0,
-       0,     0,    46,     0,     0,     0,     0,     0,     0,     0,
+       0,     0,    50,     0,     0,     0,     0,    33,    35,    34,
+      36,     0,     0,     0,     0,     0,     0,     0,    37,    38,
+       0,     0,     0,     0,    48,     0,     0,     0,     0,     0,
+       0,     0,     0,    46,    47,     0,     0,     0,     0,     0,
+       0,     0,    49,     0,     0,     0,     0,     0,     0,     0,
        0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,    44,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,    42,    43,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,    45,     0,     0,     0,     0,
        0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,    33,    38,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,    34,    35,    36,    37,     0,     0,
-       0,    39,    40,    41
+       0,    39,    42,     0,     0,     0,     0,     0,     0,     0,
+       0,    41,    40,     0,     0,     0,    43,    44,    45
   };
 
   const short
   Parser::yypgoto_[] =
   {
-     -55,   -55,   -55,   240,   -55,   -55,   -55,   228,   227,   233,
-     -55,   -55,   234,   159,   152,   -17,   -55,   -55,   -55,   108,
-     -55,   -54,   236,   -49,   -55,   -55,   -55,     0,   186,    -5
+    -125,  -125,  -125,   213,  -125,  -125,  -125,   211,   202,   209,
+    -125,  -125,   210,   143,   122,  -124,  -125,  -125,  -125,  -125,
+    -125,    78,  -125,  -100,   212,   -38,  -125,  -125,  -125,    -2,
+     149,    -5
   };
 
   const unsigned char
   Parser::yydefgoto_[] =
   {
        0,     2,    10,     3,     4,     6,     7,    22,    25,    33,
-      34,    41,    42,    75,    43,   105,   106,   107,   108,   142,
-     143,   109,    44,    56,    82,    57,    58,    59,    60,    61
+      34,    41,    42,    75,    43,   105,   106,   131,   140,   107,
+     108,   143,   144,   109,    44,    56,    82,    57,    58,    59,
+      60,    61
   };
 
   const unsigned char
   Parser::yytable_[] =
   {
-      15,    16,    17,    12,    18,    14,    66,    12,    70,    13,
-      37,   133,    38,     1,    71,    55,    26,     5,    80,    81,
-     166,    84,    85,     8,    26,   101,    39,   134,   135,   118,
-     119,   167,    68,   120,    13,    63,   101,    70,    12,    49,
-      67,    50,    40,    71,    12,    68,    13,     9,    52,    69,
-      70,   114,    19,    64,    65,    20,    71,    74,    21,    27,
-      67,   116,    73,    76,    67,    68,   180,    86,    79,    68,
-      70,   101,    24,   122,    70,    29,    71,    39,   101,   181,
-      71,    28,    94,    95,   101,   102,   103,   182,   183,   195,
-      76,   196,   101,   101,   101,   197,   101,    36,    30,   202,
-     101,    31,   114,   114,   101,   203,   117,   121,    45,    38,
-     101,   114,    47,   124,   125,   126,    48,   114,   114,   114,
-     114,   136,   137,   138,   139,   140,    13,   156,   157,    53,
-     214,   148,   114,   114,   114,   101,   165,    54,    62,   114,
-     114,   158,   159,   160,   171,   172,   173,   174,   127,   128,
-     129,   130,   215,   114,   114,   114,   114,   101,   216,    77,
-     186,   187,   188,   101,   114,   114,   114,   193,   194,   217,
-     221,   222,   223,    72,   101,   101,   101,   101,    37,    78,
-      38,   207,   208,   209,   210,    89,    87,    88,    90,    91,
-      70,    93,    92,    98,   218,   219,   220,    96,    99,   100,
-     110,   111,   112,   113,   101,   141,   115,   131,   123,   132,
-     144,   145,   149,   150,   146,   151,   147,   152,   161,   153,
-     154,   162,   163,   164,   168,   169,   170,   177,   178,   179,
-     184,   175,   185,   198,   199,   176,   189,   200,   201,   211,
-     212,   190,   191,   213,    11,    23,   192,   204,   205,    97,
-     104,   155,     0,   206,     0,    83,    32,     0,     0,     0,
-       0,     0,     0,     0,    35,     0,     0,     0,     0,     0,
-       0,     0,     0,    46,     0,     0,     0,     0,     0,     0,
-       0,    51
+      15,    16,    17,    14,    18,   114,    12,    70,   138,    67,
+      37,     1,    38,    71,    68,   163,    26,    66,    69,    70,
+     101,   155,   156,     5,    26,    71,    39,   134,   162,    80,
+      81,     8,    84,    85,    13,    63,   168,   169,    12,    49,
+     139,    50,    40,   135,   136,    12,    52,    13,   179,   180,
+     181,    64,    65,   184,   185,   114,   114,    74,     9,    68,
+      73,    76,   114,    12,    70,   196,   197,    86,   114,   114,
+      71,    19,   116,   164,   203,   204,   205,    21,   101,   114,
+     114,   114,    94,    95,   114,   114,    39,   101,    76,   118,
+     119,    20,    24,   120,   102,   103,   114,   114,    29,    27,
+      12,    28,    13,   114,   114,   114,   117,   121,    55,    37,
+      36,    38,    67,   124,   125,   126,    30,    68,   175,    31,
+      79,   137,    70,   101,    67,   176,   141,    38,    71,    68,
+     101,    47,   149,   122,    70,    45,   186,    48,    53,    54,
+      71,   101,   157,   158,   159,   187,   188,   191,   192,   201,
+     101,   101,   101,   101,   101,   202,   206,   207,   208,    13,
+     101,   101,   101,   101,   127,   128,   129,   130,    62,    77,
+      72,    78,    87,    88,    89,    70,    90,    91,    92,    98,
+     110,    93,    96,    99,   100,   111,   112,   123,   101,   132,
+     113,   115,   145,   133,   146,   142,   150,   151,   160,   153,
+     161,   147,   165,   172,   166,   167,   173,   174,   152,   177,
+     148,   178,   189,   190,   198,   199,   200,    11,    83,   170,
+     104,   171,   154,   182,   183,     0,   193,   194,    23,     0,
+     195,    32,     0,    97,     0,     0,     0,     0,     0,     0,
+      35,     0,     0,     0,     0,     0,     0,     0,     0,    46,
+       0,     0,     0,     0,     0,     0,     0,    51
   };
 
   const short
   Parser::yycheck_[] =
   {
-       5,     6,     7,     5,     9,     5,    55,     5,    19,     7,
-       4,    17,     6,    37,    25,    13,    21,     9,    67,    68,
-      16,    70,    71,     0,    29,    21,    20,    33,    34,    31,
-      32,    16,    14,    35,     7,     8,    21,    19,     5,    44,
-       9,    46,    36,    25,     5,    14,     7,    38,    48,    18,
-      19,   105,    11,    53,    54,    11,    25,    62,    26,     3,
-       9,   110,    62,    63,     9,    14,    16,    72,    17,    14,
-      19,    21,    18,    18,    19,    22,    25,    20,    21,    16,
-      25,     3,    87,    88,    21,    28,    29,    16,    16,    16,
-      90,    16,    21,    21,    21,    16,    21,    16,     8,    16,
-      21,     8,   156,   157,    21,    16,   111,   112,    16,     6,
-      21,   165,    13,   118,   119,   120,     9,   171,   172,   173,
-     174,   126,   127,   128,   129,   130,     7,   144,   145,     3,
-      16,   136,   186,   187,   188,    21,   153,     3,    22,   193,
-     194,   146,   147,   148,   161,   162,   163,   164,     9,    10,
-      11,    12,    16,   207,   208,   209,   210,    21,    16,    18,
-     177,   178,   179,    21,   218,   219,   220,   184,   185,    16,
-      16,    16,    16,    23,    21,    21,    21,    21,     4,    18,
-       6,   198,   199,   200,   201,    16,    11,    11,    22,    17,
-      19,    24,    15,     8,   211,   212,   213,    18,    18,    18,
-       3,    13,    13,    16,    21,    27,    16,     8,    17,    17,
-       8,     8,    17,    17,    32,    17,    32,    17,     8,    26,
-      16,     8,     8,     8,    17,    17,    17,     8,     8,     8,
-       8,    30,     8,     8,     8,    30,    30,     8,     8,     8,
-       8,    30,    30,     8,     4,    17,    30,    30,    30,    90,
-      98,   143,    -1,    30,    -1,    69,    29,    -1,    -1,    -1,
-      -1,    -1,    -1,    -1,    31,    -1,    -1,    -1,    -1,    -1,
-      -1,    -1,    -1,    37,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    47
+       5,     6,     7,     5,     9,   105,     5,    19,     7,     9,
+       4,    37,     6,    25,    14,    16,    21,    55,    18,    19,
+      21,   145,   146,     9,    29,    25,    20,    17,   152,    67,
+      68,     0,    70,    71,     7,     8,   160,   161,     5,    44,
+      39,    46,    36,    33,    34,     5,    48,     7,   172,   173,
+     174,    53,    54,   177,   178,   155,   156,    62,    38,    14,
+      62,    63,   162,     5,    19,   189,   190,    72,   168,   169,
+      25,    11,   110,    16,   198,   199,   200,    26,    21,   179,
+     180,   181,    87,    88,   184,   185,    20,    21,    90,    31,
+      32,    11,    18,    35,    28,    29,   196,   197,    22,     3,
+       5,     3,     7,   203,   204,   205,   111,   112,    13,     4,
+      16,     6,     9,   118,   119,   120,     8,    14,    16,     8,
+      17,   126,    19,    21,     9,    16,   131,     6,    25,    14,
+      21,    13,   137,    18,    19,    16,    16,     9,     3,     3,
+      25,    21,   147,   148,   149,    16,    16,    16,    16,    16,
+      21,    21,    21,    21,    21,    16,    16,    16,    16,     7,
+      21,    21,    21,    21,     9,    10,    11,    12,    22,    18,
+      23,    18,    11,    11,    16,    19,    22,    17,    15,     8,
+       3,    24,    18,    18,    18,    13,    13,    17,    21,     8,
+      16,    16,     8,    17,     8,    27,    17,    17,     8,    16,
+       8,    32,    17,     8,    17,    17,     8,     8,    26,     8,
+      32,     8,     8,     8,     8,     8,     8,     4,    69,    30,
+      98,    30,   144,    30,    30,    -1,    30,    30,    17,    -1,
+      30,    29,    -1,    90,    -1,    -1,    -1,    -1,    -1,    -1,
+      31,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    37,
+      -1,    -1,    -1,    -1,    -1,    -1,    -1,    47
   };
 
   const signed char
   Parser::yystos_[] =
   {
-       0,    37,    40,    42,    43,     9,    44,    45,     0,    38,
-      41,    42,     5,     7,    66,    68,    68,    68,    68,    11,
-      11,    26,    46,    46,    18,    47,    68,     3,     3,    22,
-       8,     8,    47,    48,    49,    48,    16,     4,     6,    20,
-      36,    50,    51,    53,    61,    16,    61,    13,     9,    68,
-      68,    51,    66,     3,     3,    13,    62,    64,    65,    66,
-      67,    68,    22,     8,    66,    66,    62,     9,    14,    18,
-      19,    25,    23,    66,    68,    52,    66,    18,    18,    17,
-      62,    62,    63,    67,    62,    62,    68,    11,    11,    16,
-      22,    17,    15,    24,    68,    68,    18,    52,     8,    18,
-      18,    21,    28,    29,    53,    54,    55,    56,    57,    60,
-       3,    13,    13,    16,    60,    16,    62,    68,    31,    32,
-      35,    68,    18,    17,    68,    68,    68,     9,    10,    11,
-      12,     8,    17,    17,    33,    34,    68,    68,    68,    68,
-      68,    27,    58,    59,     8,     8,    32,    32,    68,    17,
-      17,    17,    17,    26,    16,    58,    54,    54,    68,    68,
-      68,     8,     8,     8,     8,    54,    16,    16,    17,    17,
-      17,    54,    54,    54,    54,    30,    30,     8,     8,     8,
-      16,    16,    16,    16,     8,     8,    54,    54,    54,    30,
-      30,    30,    30,    54,    54,    16,    16,    16,     8,     8,
-       8,     8,    16,    16,    30,    30,    30,    54,    54,    54,
-      54,     8,     8,     8,    16,    16,    16,    16,    54,    54,
-      54,    16,    16,    16
+       0,    37,    41,    43,    44,     9,    45,    46,     0,    38,
+      42,    43,     5,     7,    69,    71,    71,    71,    71,    11,
+      11,    26,    47,    47,    18,    48,    71,     3,     3,    22,
+       8,     8,    48,    49,    50,    49,    16,     4,     6,    20,
+      36,    51,    52,    54,    64,    16,    64,    13,     9,    71,
+      71,    52,    69,     3,     3,    13,    65,    67,    68,    69,
+      70,    71,    22,     8,    69,    69,    65,     9,    14,    18,
+      19,    25,    23,    69,    71,    53,    69,    18,    18,    17,
+      65,    65,    66,    70,    65,    65,    71,    11,    11,    16,
+      22,    17,    15,    24,    71,    71,    18,    53,     8,    18,
+      18,    21,    28,    29,    54,    55,    56,    59,    60,    63,
+       3,    13,    13,    16,    63,    16,    65,    71,    31,    32,
+      35,    71,    18,    17,    71,    71,    71,     9,    10,    11,
+      12,    57,     8,    17,    17,    33,    34,    71,     7,    39,
+      58,    71,    27,    61,    62,     8,     8,    32,    32,    71,
+      17,    17,    26,    16,    61,    55,    55,    71,    71,    71,
+       8,     8,    55,    16,    16,    17,    17,    17,    55,    55,
+      30,    30,     8,     8,     8,    16,    16,     8,     8,    55,
+      55,    55,    30,    30,    55,    55,    16,    16,    16,     8,
+       8,    16,    16,    30,    30,    30,    55,    55,     8,     8,
+       8,    16,    16,    55,    55,    55,    16,    16,    16
   };
 
   const signed char
   Parser::yyr1_[] =
   {
-       0,    39,    40,    41,    42,    42,    43,    43,    44,    45,
-      46,    46,    47,    47,    48,    49,    49,    49,    50,    50,
-      51,    51,    51,    52,    52,    52,    53,    53,    54,    54,
-      55,    55,    55,    56,    56,    56,    56,    56,    56,    56,
-      56,    56,    57,    58,    58,    59,    60,    61,    62,    62,
-      62,    62,    62,    63,    64,    64,    65,    65,    66,    67,
-      67,    68
+       0,    40,    41,    42,    43,    43,    44,    44,    45,    46,
+      47,    47,    48,    48,    49,    50,    50,    50,    51,    51,
+      52,    52,    52,    53,    53,    53,    54,    54,    55,    55,
+      56,    56,    56,    57,    57,    57,    57,    58,    58,    59,
+      59,    59,    59,    59,    59,    59,    60,    61,    61,    62,
+      63,    64,    65,    65,    65,    65,    65,    66,    67,    67,
+      68,    68,    69,    70,    70,    71
   };
 
   const signed char
@@ -2521,10 +2576,10 @@ namespace DTL {
        0,     2,     2,     3,     2,     0,     8,     8,     3,     3,
        2,     0,     3,     1,     2,     2,     2,     0,     8,     8,
        5,     6,     7,     3,     1,     0,    10,    10,     2,     1,
-       1,     1,     1,    12,    13,    13,    13,    13,    12,    15,
-      15,    15,     7,     2,     1,     3,     4,     1,     3,     3,
-       3,     3,     1,     2,     1,     3,     1,     1,     1,     1,
-       4,     1
+       1,     1,     1,     1,     1,     1,     1,     1,     1,    12,
+      13,    13,    12,    15,    15,    15,     7,     2,     1,     3,
+       4,     1,     3,     3,     3,     3,     1,     2,     1,     3,
+       1,     1,     1,     1,     4,     1
   };
 
 
@@ -2539,13 +2594,14 @@ namespace DTL {
   "GREATEREQUAL", "LPAREN", "CROSS", "POSTINC", "RCURLY", "RPAREN",
   "SEMICOL", "STAR", "FOR", "OUT", "COMMA", "LBRACKET", "RBRACKET",
   "MINUS", "COLON", "CASE", "SWITCH", "IF", "ELSE", "ISEVEN", "ISEDGE",
-  "OR", "AND", "PAD", "METADATASTREAM", "DTL", "ACTIVE", "$accept",
-  "transformgraph", "activenode", "kernellist", "kernel",
+  "OR", "AND", "PAD", "METADATASTREAM", "DTL", "ACTIVE", "UINTLITERAL",
+  "$accept", "transformgraph", "activenode", "kernellist", "kernel",
   "backingphyskernel", "backingphyssize", "inputlistwrapper", "inputlist",
   "program", "constdecls", "metadatastreamdecl", "constdecl", "intlist",
-  "forstatement", "outstatements", "innernest", "ifstatement",
-  "switchstatement", "casestatements", "casestatement", "outstatement",
-  "type", "expr", "unarystmt", "term", "factor", "intlit", "loc", "id", YY_NULLPTR
+  "forstatement", "outstatements", "innernest", "comparison",
+  "comparisonLiteral", "ifstatement", "switchstatement", "casestatements",
+  "casestatement", "outstatement", "type", "expr", "unarystmt", "term",
+  "factor", "intlit", "loc", "id", YY_NULLPTR
   };
 #endif
 
@@ -2554,13 +2610,13 @@ namespace DTL {
   const short
   Parser::yyrline_[] =
   {
-       0,   135,   135,   141,   146,   153,   158,   162,   168,   173,
-     179,   184,   188,   194,   201,   207,   212,   218,   223,   228,
-     234,   239,   246,   253,   259,   265,   271,   279,   284,   289,
-     297,   301,   305,   310,   314,   318,   322,   326,   330,   334,
-     338,   342,   354,   361,   366,   371,   378,   384,   388,   393,
-     398,   403,   408,   413,   421,   425,   429,   433,   437,   442,
-     446,   451
+       0,   138,   138,   144,   149,   156,   161,   165,   171,   176,
+     182,   187,   191,   197,   204,   210,   215,   221,   226,   231,
+     237,   242,   249,   256,   262,   268,   274,   282,   287,   292,
+     300,   304,   308,   313,   314,   315,   316,   318,   318,   320,
+     324,   328,   335,   339,   343,   347,   359,   366,   371,   376,
+     383,   389,   393,   398,   403,   408,   413,   418,   426,   430,
+     434,   438,   442,   447,   451,   456
   };
 
   void
@@ -2628,10 +2684,10 @@ namespace DTL {
        5,     6,     7,     8,     9,    10,    11,    12,    13,    14,
       15,    16,    17,    18,    19,    20,    21,    22,    23,    24,
       25,    26,    27,    28,    29,    30,    31,    32,    33,    34,
-      35,    36,    37,    38
+      35,    36,    37,    38,    39
     };
     // Last valid token kind.
-    const int code_max = 293;
+    const int code_max = 294;
 
     if (t <= 0)
       return symbol_kind::S_YYEOF;
@@ -2643,9 +2699,9 @@ namespace DTL {
 
 #line 5 "parser.yy"
 } // DTL
-#line 2647 "parser.cc"
+#line 2703 "parser.cc"
 
-#line 459 "parser.yy"
+#line 464 "parser.yy"
 
 
 

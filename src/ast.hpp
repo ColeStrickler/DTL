@@ -516,8 +516,11 @@ namespace DTL
 	{
 	public:
 
-		IfStmtNode(const Position *p,const std::vector<IDNode*>& ids, std::vector<DTL::StmtNode*> trueCases, std::vector<DTL::StmtNode*> falseCases, IFSTMTTYPE type)
-			: StmtNode(p), myTrueCases(trueCases), myFalseCases(falseCases), myType(type), myIDs(ids) { myTag = NODETAG::IFSTMTNODE; }
+		IfStmtNode(const Position *p, const std::vector<IDNode*>& ids,
+		           const std::vector<StmtNode*>& trueCases, const std::vector<StmtNode*>& falseCases,
+		           IFSTMTTYPE type, std::optional<uint32_t> immediate = std::nullopt)
+			: StmtNode(p), myType(type), myIDs(ids), myImmediate(immediate),
+			  myTrueCases(trueCases), myFalseCases(falseCases) { myTag = NODETAG::IFSTMTNODE; }
 		// void unparse(std::ostream& out, int indent) override;
 		virtual bool nameAnalysis(SymbolTable *symTab) override;
 		virtual void typeAnalysis(TypeAnalysis *ta ) override;
@@ -539,6 +542,7 @@ namespace DTL
 	private:
 		IFSTMTTYPE myType;
 		std::vector<IDNode*> myIDs;
+		std::optional<uint32_t> myImmediate;
 		std::vector<DTL::StmtNode*> myTrueCases;
 		std::vector<DTL::StmtNode*> myFalseCases;
 	};

@@ -903,48 +903,30 @@ case 37:
 YY_RULE_SETUP
 #line 110 "lexer.l"
 {
-					  double asDouble = std::stod(yytext);
-			          int intVal = atoi(yytext);
-			          bool overflow = false;
-			          if (asDouble > INT_MAX){ overflow = true; }
-
-								std::string str = yytext;
-				  			std::string suffix = "";
-				  			for(int i = 0 ; i < str.length(); i++){
-									if (str[i] != '0'){
-										suffix = str.substr(i, std::string::npos);
-										break;
-									}
-				  			}
-			          if (suffix.length() > 10){ overflow = true; }
-
-			          if (overflow){
-										Position pos(lineNum,colNum,lineNum,colNum+yyleng);
-				            errIntOverflow(&pos);
-					    intVal = 0;
-			          }
-				  			Position * pos = new Position(lineNum, colNum,
-									lineNum, colNum + yyleng);
-			          yylval->emplace<DTL::Token *>( 
-			              new IntLitToken(pos, intVal));
-			          colNum += yyleng;
-			          return TokenKind::INTLITERAL; 
+    // Comparisons also accept the upper half of the unsigned 32-bit range.
+    uint64_t val = strtoull(yytext, nullptr, 10);
+    if (val > UINT32_MAX)
+        throw DTL::Parser::syntax_error("Integer literal overflow");
+    Position *pos = new Position(lineNum, colNum, lineNum, colNum + yyleng);
+    yylval->emplace<DTL::IntLitToken *>(new IntLitToken(pos, val));
+    colNum += yyleng;
+    return val > INT_MAX ? TokenKind::UINTLITERAL : TokenKind::INTLITERAL;
 }
 	YY_BREAK
 case 38:
 /* rule 38 can match eol */
 YY_RULE_SETUP
-#line 141 "lexer.l"
+#line 123 "lexer.l"
 { lineNum++; colNum = 1; }
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 144 "lexer.l"
+#line 126 "lexer.l"
 { colNum += yyleng; }
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 146 "lexer.l"
+#line 128 "lexer.l"
 { 
 		
 		    Position pos(lineNum,colNum,lineNum,colNum+yyleng);
@@ -957,10 +939,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 155 "lexer.l"
+#line 137 "lexer.l"
 YY_FATAL_ERROR( "flex scanner jammed" );
 	YY_BREAK
-#line 963 "lexer.yy.cc"
+#line 945 "lexer.yy.cc"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1923,5 +1905,5 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 155 "lexer.l"
+#line 137 "lexer.l"
 

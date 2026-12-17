@@ -66,6 +66,8 @@ struct ByteWrite
 #define USED_OUT_PERCOND_REG 0xf03
 #define USE_CONDCODE_REG 0xf04
 #define USE_CONDITIONAL_IDX_REG 0xf05
+#define COND_IMMEDIATE_REG 0xf20
+#define USE_COND_IMMEDIATE_REG 0xf24
 #define USING_METADATATASTREAM_REG (0xf05 + hwStat->nForLoopRegisters)
 
 
@@ -147,10 +149,10 @@ struct LayerConfig
 class AGUHardwareStat
 {
 public:
-    AGUHardwareStat(const std::vector<LayerConfig>& layerCfg, int nLayers, int nConst, int nForLoop, int nOutStatements, int nConstArray, int bytes_cell = 2) :\
+    AGUHardwareStat(const std::vector<LayerConfig>& layerCfg, int nLayers, int nConst, int nForLoop, int nOutStatements, int nConstArray, int bytes_cell = 2, int nMetadata = 1) :\
        nConstRegisters(nConst), nForLoopRegisters(nForLoop),\
         nLayers(nLayers), nOutStatements(nOutStatements), nConstArray(nConstArray),\
-        nConstArraySize(32), nMaxConfigs(1), layerCfgs(layerCfg), nMetadataStreams(1)
+        nConstArraySize(32), nMaxConfigs(1), layerCfgs(layerCfg), nMetadataStreams(nMetadata)
     {
         assert(layerCfg.size() == nLayers+1);
         /*
@@ -1175,6 +1177,18 @@ public:
         assert(it != ReverseidForLoopRegMap.end());
 
         return it->second;
+    }
+
+    uint8_t GetMetadataEnableMask() const
+    {
+        uint8_t mask = 0;
+
+        for (size_t i = 0; i < MetadataStreamMMIOInfo.size(); i++)
+        {
+            mask |= (1u << i);
+        }
+
+        return mask;
     }
 
 

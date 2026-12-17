@@ -204,10 +204,10 @@ void DTL::IfStmtNode::typeAnalysis(TypeAnalysis *ta )
 	switch (myType)
 	{
 		case IFSTMTTYPE::IS_EVEN: {ta->SetConditionalInfo(CondCode::ISEVEN, myTrueCases.size(), myIDs); break;}
-		case IFSTMTTYPE::LT: 	{ta->SetConditionalInfo(CondCode::LT, myTrueCases.size(), myIDs); break;}
-		case IFSTMTTYPE::LTE: 	{ta->SetConditionalInfo(CondCode::LTE, myTrueCases.size(), myIDs); break;}
-		case IFSTMTTYPE::GT: 	{ta->SetConditionalInfo(CondCode::GT, myTrueCases.size(), myIDs);break;}
-		case IFSTMTTYPE::GTE: 	{ta->SetConditionalInfo(CondCode::GTE, myTrueCases.size(),  myIDs); break;}
+		case IFSTMTTYPE::LT:	ta->SetConditionalInfo(CondCode::LT, myTrueCases.size(), myIDs, myImmediate); break;
+		case IFSTMTTYPE::LTE:	ta->SetConditionalInfo(CondCode::LTE, myTrueCases.size(), myIDs, myImmediate); break;
+		case IFSTMTTYPE::GT:	ta->SetConditionalInfo(CondCode::GT, myTrueCases.size(), myIDs, myImmediate); break;
+		case IFSTMTTYPE::GTE:	ta->SetConditionalInfo(CondCode::GTE, myTrueCases.size(), myIDs, myImmediate); break;
 		case IFSTMTTYPE::EDGE:	{ta->SetConditionalInfo(CondCode::EDGE, myTrueCases.size(), myIDs); break;}
 		case IFSTMTTYPE::EDGE2OR: {ta->SetConditionalInfo(CondCode::EDGE2OR, myTrueCases.size(),  myIDs); break;}
 		case IFSTMTTYPE::EDGE2AND: {ta->SetConditionalInfo(CondCode::EDGE2AND, myTrueCases.size(),  myIDs); break;}

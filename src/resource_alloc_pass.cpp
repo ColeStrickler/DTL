@@ -75,6 +75,10 @@ void DTL::OutStmtRouting::AppendControlWrites(std::vector<ByteWrite>& writes,
         e.second->AppendControlWrites(writes, numoutstatement, e.first, hwStat);
 }
 
+
+
+
+
 std::vector<DTL::ByteWrite> DTL::ResourceAllocation::GetByteWrites()
 {
     std::vector<ByteWrite> writes;
@@ -120,7 +124,7 @@ std::vector<DTL::ByteWrite> DTL::ResourceAllocation::GetByteWrites()
     }
 
     ByteWrite using_metadata_stream(USING_METADATATASTREAM_REG,
-                                    !MetadataStreamMMIOInfo.empty(),
+                                    GetMetadataEnableMask(),
                                     BYTEW_SIZE::UINT8);
     writes.push_back(using_metadata_stream);
 
@@ -150,6 +154,8 @@ std::vector<DTL::ByteWrite> DTL::ResourceAllocation::GetByteWrites()
                             CondInfo.outStatementsPerCond : rsrcAnalysis->GetResources()->nOutStatements),
                         BYTEW_SIZE::UINT8);
     writes.emplace_back(USE_CONDCODE_REG, static_cast<uint8_t>(CondInfo.conditionalCode), BYTEW_SIZE::UINT8);
+    writes.emplace_back(COND_IMMEDIATE_REG, CondInfo.immediate.value_or(0), BYTEW_SIZE::UINT32);
+    writes.emplace_back(USE_COND_IMMEDIATE_REG, CondInfo.immediate.has_value(), BYTEW_SIZE::UINT8);
     for (size_t i = 0; i < CondInfo.condIndices.size(); i++)
         writes.emplace_back(USE_CONDITIONAL_IDX_REG + i,
                             static_cast<uint8_t>(ForLoopIDToMapping(CondInfo.condIndices[i]->getName()) -
@@ -688,13 +694,9 @@ void DTL::ResourceAllocation::PrintInitStateRegisters(const std::string &file, u
             write += hwStat->PrintConstArrayWrite(baseaddr, c, 4);
         }
 
-        if (MetadataStreamMMIOInfo.size() != 0)
-        {
-             write += "WRITE_BOOL(" + to_hex(baseaddr+USING_METADATATASTREAM_REG) + ",1);";
-             std::cout << "HEX: " << to_hex(baseaddr+USING_METADATATASTREAM_REG) << std::endl;
-        }
-        else
-            write += "WRITE_BOOL(" + to_hex(baseaddr+USING_METADATATASTREAM_REG) + ",0);";
+        write += "WRITE_UINT8(" +
+            to_hex(baseaddr + USING_METADATATASTREAM_REG) + "," +
+            to_hex(GetMetadataEnableMask()) + ");\n";
 
   
         for (int stream_num = 0; stream_num < MetadataStreamMMIOInfo.size(); stream_num++)
@@ -710,6 +712,8 @@ void DTL::ResourceAllocation::PrintInitStateRegisters(const std::string &file, u
             to_hex(static_cast<uint8_t>(CondInfo.conditionalCode != CondCode::DISABLE ? CondInfo.outStatementsPerCond : rsrcAnalysis->GetResources()->nOutStatements))+");\n";;
         write  += "\nWRITE_UINT8(" + to_hex(baseaddr+USE_CONDCODE_REG) + "," +               \
             to_hex(static_cast<uint8_t>(CondInfo.conditionalCode)) + ");\n";
+        write += ByteWrite(COND_IMMEDIATE_REG, CondInfo.immediate.value_or(0), BYTEW_SIZE::UINT32).PrintString(baseaddr);
+        write += ByteWrite(USE_COND_IMMEDIATE_REG, CondInfo.immediate.has_value(), BYTEW_SIZE::UINT8).PrintString(baseaddr);
 
 
 
@@ -741,10 +745,10 @@ void DTL::ResourceAllocation::DoInitStateRegisters(uint64_t baseAddr)
         hwStat->DoConstArrayWrite(baseAddr, ca, 4);
     }
 
-    if (MetadataStreamMMIOInfo.size() != 0)
-        WRITE_BOOL(baseAddr+USING_METADATATASTREAM_REG, 1);
-    else
-        WRITE_BOOL(baseAddr+USING_METADATATASTREAM_REG, 0);
+    WRITE_UINT8(
+        baseAddr + USING_METADATATASTREAM_REG,
+        GetMetadataEnableMask()
+    );
 
     
     for (int stream_num = 0; stream_num < MetadataStreamMMIOInfo.size(); stream_num++)
@@ -761,6 +765,8 @@ void DTL::ResourceAllocation::DoInitStateRegisters(uint64_t baseAddr)
 
     WRITE_UINT8(baseAddr+USED_OUT_PERCOND_REG, static_cast<uint8_t>(CondInfo.conditionalCode != CondCode::DISABLE ? CondInfo.outStatementsPerCond : rsrcAnalysis->GetResources()->nOutStatements));
     WRITE_UINT8(baseAddr+USE_CONDCODE_REG, static_cast<uint8_t>(CondInfo.conditionalCode));
+    WRITE_UINT32(baseAddr + COND_IMMEDIATE_REG, CondInfo.immediate.value_or(0));
+    WRITE_UINT8(baseAddr + USE_COND_IMMEDIATE_REG, CondInfo.immediate.has_value());
         for (int i = 0; i < CondInfo.condIndices.size(); i++)
         {
             

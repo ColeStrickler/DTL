@@ -91,14 +91,14 @@ int main()
 	//auto hwStat = new DTL::AGUHardwareStat(4, 4, 5, 6, 5, 4, 8, 1, 2);
 	//auto hwStat = new DTL::AGUHardwareStat(3, 4, 5, 6, 5, 4, 1, 1, 2);
 
-    auto hwStat = new DTL::AGUHardwareStat({ // (nAdd, nMult, nSUb, nPassThru) 
-      {2,4,2,4},
-      {2,2,1,4},
-      {2,2,1,2},
-      {1,1,1,2},
-      {1,1,1,1},
-      {0,0,0,1},
-    }, 5, 6, 7, 2, 1, 2);
+  auto hwStat = new DTL::AGUHardwareStat({ // (nAdd, nMult, nSUb, nPassThru) 
+		{2,4,2,4},
+		{2,2,1,4},
+		{2,2,1,2},
+		{1,1,1,2},
+		{1,1,1,1},
+		{0,0,0,1},
+	}, 5, 6, 7, 2, 1, 2, 2);
     hwStat->nMaxConfigs = 4;
 
 	//hwStat->bytesCell = 2; // maxVarOutputs = 2

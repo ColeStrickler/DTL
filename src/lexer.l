@@ -106,33 +106,15 @@ metadata_stream {return makeBareToken(TokenKind::METADATASTREAM);}
     return TokenKind::INTLITERAL;
 }
 
-{DIGIT}+	    {
-					  double asDouble = std::stod(yytext);
-			          int intVal = atoi(yytext);
-			          bool overflow = false;
-			          if (asDouble > INT_MAX){ overflow = true; }
-
-								std::string str = yytext;
-				  			std::string suffix = "";
-				  			for(int i = 0 ; i < str.length(); i++){
-									if (str[i] != '0'){
-										suffix = str.substr(i, std::string::npos);
-										break;
-									}
-				  			}
-			          if (suffix.length() > 10){ overflow = true; }
-
-			          if (overflow){
-										Position pos(lineNum,colNum,lineNum,colNum+yyleng);
-				            errIntOverflow(&pos);
-					    intVal = 0;
-			          }
-				  			Position * pos = new Position(lineNum, colNum,
-									lineNum, colNum + yyleng);
-			          yylval->emplace<DTL::Token *>( 
-			              new IntLitToken(pos, intVal));
-			          colNum += yyleng;
-			          return TokenKind::INTLITERAL; 
+{DIGIT}+ {
+    // Comparisons also accept the upper half of the unsigned 32-bit range.
+    uint64_t val = strtoull(yytext, nullptr, 10);
+    if (val > UINT32_MAX)
+        throw DTL::Parser::syntax_error("Integer literal overflow");
+    Position *pos = new Position(lineNum, colNum, lineNum, colNum + yyleng);
+    yylval->emplace<DTL::IntLitToken *>(new IntLitToken(pos, val));
+    colNum += yyleng;
+    return val > INT_MAX ? TokenKind::UINTLITERAL : TokenKind::INTLITERAL;
 }
 
 

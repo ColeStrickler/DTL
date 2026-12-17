@@ -100,6 +100,9 @@
 %left STAR
 
 
+%token <DTL::IntLitToken *> UINTLITERAL
+%type <DTL::IntLitToken *> comparisonLiteral
+%type <DTL::IFSTMTTYPE> comparison
 %type <DTL::ProgramNode*> program
 %type <DTL::ExpNode*> factor
 %type <DTL::ExpNode*> term
@@ -307,25 +310,27 @@ innernest: outstatements
         $$ = {$1};
     }
 
+comparison : LESS         { $$ = IFSTMTTYPE::LT; }
+           | GREATER      { $$ = IFSTMTTYPE::GT; }
+           | LESSEQUAL    { $$ = IFSTMTTYPE::LTE; }
+           | GREATEREQUAL { $$ = IFSTMTTYPE::GTE; }
+
+comparisonLiteral : INTLITERAL | UINTLITERAL
+
 ifstatement : IF LPAREN ISEVEN id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
         {
             $$ = new IfStmtNode($1->pos(), std::vector<IDNode*>{$4}, $7, $11, IFSTMTTYPE::IS_EVEN);
         }
-        | IF LPAREN id LESS id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
+        | IF LPAREN id comparison id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
         {
-            $$ = new IfStmtNode($1->pos(), std::vector<IDNode*>{$3,$5}, $8, $12, IFSTMTTYPE::LT);
+            $$ = new IfStmtNode($1->pos(), std::vector<IDNode*>{$3, $5}, $8, $12, $4);
         }
-        | IF LPAREN id LESSEQUAL id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
+        | IF LPAREN id comparison comparisonLiteral RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
         {
-            $$ = new IfStmtNode($1->pos(), std::vector<IDNode*>{$3,$5}, $8, $12, IFSTMTTYPE::LTE);
-        }
-        | IF LPAREN id GREATER id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-        {
-            $$ = new IfStmtNode($1->pos(), std::vector<IDNode*>{$3,$5}, $8, $12, IFSTMTTYPE::GT);
-        }
-        | IF LPAREN id GREATEREQUAL id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
-        {
-            $$ = new IfStmtNode($1->pos(), std::vector<IDNode*>{$3,$5}, $8, $12, IFSTMTTYPE::GTE);
+            const int64_t value = $5->num();
+            if (value < 0 || value > UINT32_MAX)
+                throw syntax_error("Comparison literal must fit in an unsigned 32-bit register");
+            $$ = new IfStmtNode($1->pos(), std::vector<IDNode*>{$3}, $8, $12, $4, value);
         }
         | IF LPAREN ISEDGE id RPAREN LCURLY outstatements RCURLY ELSE LCURLY outstatements RCURLY
         {

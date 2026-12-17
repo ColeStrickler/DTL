@@ -1,17 +1,7 @@
-DTL<0x4000> rev = {
-    int bounds = 4095;
-    for (int i = 0; i < 0x1000; i++)
-    {
-        out = bounds - i;
-    }
-}
+DTL<32000000> kernel = {
+    
+    int col_offsets = {18,37,50,2,54,31,24,48};
+    int row_size = 64;
 
-
-DTL<rev> kernel = {
-    int bounds = 4095;
-    for (int i = 0; i < 0x1000; i++)
-    {
-        out = bounds - i;
-    }
-}
+        }
 active kernel;
